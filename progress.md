@@ -123,3 +123,10 @@
 - CI：run `46260007458`，headSha `630498c105088490c7caeeb5d9bc9de658f5c9c4`，conclusion **success**（build 门禁 + deploy 均通过）。
 - 线上内容校验：CSS `assets/index-Ct4TsSQW.css` 含 `#5ec8a0` 与 `slide-in-right/left`，不再含 `#21de86`。
 
+### 判定卡深绿残留修复（20:05，用户指出上一版漏改）
+
+- 上一版只改了 `OptionItem`，判定卡与答题卡/统计/结果页仍有深绿：答对圆点 `bg-green`、「答对了」`text-green`、「正确答案」`text-green`。
+- 新增 `--green-ink: #178361`（dark `#6ed3ab`）作文字绿，白底对比约 4.7:1；全局统一 `bg-green → bg-green-bright`、`bg-green-tint → #f4fbf8`、`border-green → border-green-bright/60`、`text-green → text-green-ink`。绿色块上的白字/白勾改深墨 `#143d30`，避免浅底白字看不清。
+- 先红后绿：在「选择选项并提交」用例里断言圆点 `rgb(94, 200, 160)`、两条文字 `rgb(23, 131, 97)`；旧构建实际圆点 `rgb(18, 133, 92)` 判 FAIL，改后 `npm run check` 19 步全 OK。
+- 核实选项字母块：判定后 class 为 `bg-green-bright`，`04-judged.png` 里偏蓝是 150ms `transition-colors` 中间帧，不是残留。
+

@@ -23,7 +23,7 @@ export function AnswerSheet({
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="min-w-0 truncate text-[12.5px] font-extrabold text-ink">{g.title}</h3>
             <ul className="flex shrink-0 items-center gap-3 text-[10.5px] font-semibold text-ink-3">
-              <Legend className="bg-green" label="答对" />
+              <Legend className="bg-green-bright" label="答对" />
               <Legend className="bg-red" label="答错" />
               <Legend className="bg-paper border-2 border-shell-2" label="未答" />
             </ul>
@@ -42,7 +42,7 @@ export function AnswerSheet({
                     "num flex h-11 w-full items-center justify-center rounded-[10px] text-[12px] font-bold transition-colors",
                     it.state === "unanswered" &&
                       "bg-paper text-ink-3 shadow-[0_1px_0_rgba(12,26,40,.04)] hover:bg-shell",
-                    it.state === "correct" && "bg-green text-white hover:brightness-110",
+                    it.state === "correct" && "bg-green-bright text-[#143d30] hover:brightness-110",
                     it.state === "wrong" && "bg-red text-white hover:brightness-110",
                     it.state === "current" && "outline-3 outline-offset-1 outline-yellow",
                   )}

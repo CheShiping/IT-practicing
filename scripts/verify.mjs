@@ -162,6 +162,26 @@ await step("选择选项并提交", async () => {
   await page.locator('[aria-label="选项"] button').first().click();
   await page.click("text=提交答案");
   await page.waitForSelector('[role="status"]', { timeout: 10000 });
+  const greens = await page.evaluate(() => {
+    const box = document.querySelector('[role="status"]');
+    const dot = box?.querySelector("span.rounded-full");
+    const title = box?.querySelector("p.font-extrabold");
+    const dd = box?.querySelector("dd");
+    return {
+      dot: dot ? getComputedStyle(dot).backgroundColor : null,
+      title: title ? getComputedStyle(title).color : null,
+      answer: dd ? getComputedStyle(dd).color : null,
+    };
+  });
+  if (greens.dot !== "rgb(94, 200, 160)") {
+    throw new Error(`答对圆点应为薄荷绿，实际 ${greens.dot}`);
+  }
+  if (greens.title !== "rgb(23, 131, 97)") {
+    throw new Error(`「答对了」文字应为青绿，实际 ${greens.title}`);
+  }
+  if (greens.answer !== "rgb(23, 131, 97)") {
+    throw new Error(`「正确答案」应为青绿，实际 ${greens.answer}`);
+  }
   await page.screenshot({ path: `${OUT}/04-judged.png`, fullPage: true });
 });
 

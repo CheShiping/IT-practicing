@@ -51,7 +51,7 @@ export default function StatsPage() {
 
   const figures = [
     { label: "累计答题", value: hydrated ? attempts : 0, unit: "次", cls: "text-ink" },
-    { label: "答对", value: hydrated ? correct : 0, unit: "题", cls: "text-green" },
+    { label: "答对", value: hydrated ? correct : 0, unit: "题", cls: "text-green-ink" },
     { label: "正确率", value: hydrated ? accuracy : 0, unit: "%", cls: "text-azure" },
     { label: "掌握度", value: hydrated ? mastery : 0, unit: "%", cls: "text-ink" },
   ];

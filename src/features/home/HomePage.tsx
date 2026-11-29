@@ -201,7 +201,7 @@ export default function HomePage() {
                 icon: NotebookPen,
                 label: "笔记",
                 n: Object.keys(notes).length,
-                tint: "text-green",
+                tint: "text-green-ink",
               },
             ].map((r) => (
               <li key={r.to}>

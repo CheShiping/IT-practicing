@@ -46,7 +46,7 @@ export default function FavoritesPage() {
                 <QuestionCard
                   q={q}
                   badge={
-                    <span className="num text-[10.5px] text-green">
+                    <span className="num text-[10.5px] text-green-ink">
                       答案{" "}
                       {q.answer.length
                         ? q.answer.join(" ")

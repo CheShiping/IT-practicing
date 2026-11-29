@@ -482,13 +482,13 @@ export default function QuizPage() {
               role="status"
               aria-live="polite"
               className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
-                correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
+                correct ? "border-green-bright/60 bg-[#f4fbf8]" : "border-red bg-red-tint"
               }`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex size-7 items-center justify-center rounded-full text-white ${
-                    correct ? "bg-green" : "bg-red"
+                  className={`flex size-7 items-center justify-center rounded-full ${
+                    correct ? "bg-green-bright text-[#143d30]" : "bg-red text-white"
                   }`}
                 >
                   {correct ? (
@@ -497,7 +497,7 @@ export default function QuizPage() {
                     <X className="size-4" strokeWidth={3} aria-hidden />
                   )}
                 </span>
-                <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                <p className={`text-[15px] font-extrabold ${correct ? "text-green-ink" : "text-red"}`}>
                   {correct ? "答对了" : "答错了"}
                 </p>
                 <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
@@ -507,7 +507,7 @@ export default function QuizPage() {
               <dl className="num mt-2.5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[12.5px]">
                 <div className="flex items-baseline gap-1.5">
                   <dt className="text-[10.5px] font-semibold text-ink-3">正确答案</dt>
-                  <dd className="min-w-0 font-extrabold text-green">
+                  <dd className="min-w-0 font-extrabold text-green-ink">
                     {mode === "blank" ? question.answerText : question.answer.join(" ")}
                   </dd>
                 </div>
@@ -515,7 +515,7 @@ export default function QuizPage() {
                   <dt className="text-[10.5px] font-semibold text-ink-3">
                     {mode === "blank" ? "你写的" : "你选的"}
                   </dt>
-                  <dd className={`min-w-0 font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                  <dd className={`min-w-0 font-extrabold ${correct ? "text-green-ink" : "text-red"}`}>
                     {(mode === "blank"
                       ? (session.answers[question.id]?.[0] ?? blankInput)
                       : selected.join(" ")) || "未作答"}
@@ -540,13 +540,13 @@ export default function QuizPage() {
               role="status"
               aria-live="polite"
               className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
-                correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
+                correct ? "border-green-bright/60 bg-[#f4fbf8]" : "border-red bg-red-tint"
               }`}
             >
               <div className="flex items-center gap-2">
                 <span
-                  className={`flex size-7 items-center justify-center rounded-full text-white ${
-                    correct ? "bg-green" : "bg-red"
+                  className={`flex size-7 items-center justify-center rounded-full ${
+                    correct ? "bg-green-bright text-[#143d30]" : "bg-red text-white"
                   }`}
                 >
                   {correct ? (
@@ -555,7 +555,7 @@ export default function QuizPage() {
                     <X className="size-4" strokeWidth={3} aria-hidden />
                   )}
                 </span>
-                <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                <p className={`text-[15px] font-extrabold ${correct ? "text-green-ink" : "text-red"}`}>
                   自评{correct ? "答对" : "答错"}
                 </p>
                 <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
@@ -626,7 +626,7 @@ export default function QuizPage() {
                   </button>
                   <button
                     type="button"
-                    className="press h-[48px] flex-1 rounded-[13px] border-2 border-green/45 bg-paper text-[14px] font-bold text-green transition-colors hover:bg-green-tint active:translate-y-[1px]"
+                    className="press h-[48px] flex-1 rounded-[13px] border-2 border-green-bright/60 bg-paper text-[14px] font-bold text-green-ink transition-colors hover:bg-[#f4fbf8] active:translate-y-[1px]"
                     onClick={() => rateSelf(true)}
                   >
                     答对了

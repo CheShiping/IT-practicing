@@ -30,8 +30,9 @@
   /* 判分 */
   --green: #12855c;
   --green-tint: #eaf6f0;
-  /* 正确选项的高亮绿：低饱和薄荷绿，清新不刺眼，配深色字才够对比 */
+  /* 正确态：色块用低饱和薄荷绿，文字用更深一档的青绿保对比 */
   --green-bright: #5ec8a0;
+  --green-ink: #178361;
   --red: #d4452b;
   --red-tint: #fdeeeb;
 
@@ -88,6 +89,7 @@
   --azure-deep: #1679ab;
   --green: #45b98c;
   --green-bright: #4fbd92;
+  --green-ink: #6ed3ab;
   --red: #ef6a52;
 }
 
@@ -129,6 +131,7 @@
   --color-green: var(--green);
   --color-green-tint: var(--green-tint);
   --color-green-bright: var(--green-bright);
+  --color-green-ink: var(--green-ink);
   --color-red: var(--red);
   --color-red-tint: var(--red-tint);
   /* 旧页面仍在用这些名字，统一指到新配色 */

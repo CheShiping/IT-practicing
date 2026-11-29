@@ -124,7 +124,7 @@ export default function ResultPage() {
         <section className="card rise p-4">
           <div className="flex h-[8px] w-full overflow-hidden rounded-full bg-shell-2">
             <span
-              className="h-full bg-green"
+              className="h-full bg-green-bright"
               style={{ width: `${stats.total ? (stats.correct / stats.total) * 100 : 0}%` }}
             />
             <span
@@ -134,7 +134,7 @@ export default function ResultPage() {
           </div>
           <dl className="mt-3 grid grid-cols-3">
             {[
-              { k: "答对", v: stats.correct, c: "text-green" },
+              { k: "答对", v: stats.correct, c: "text-green-ink" },
               { k: "答错", v: stats.wrong, c: "text-red" },
               { k: "未答", v: stats.unanswered, c: "text-ink-2" },
             ].map((it, i) => (
@@ -212,7 +212,7 @@ export default function ResultPage() {
                             r === undefined
                               ? "bg-shell text-ink-3"
                               : r
-                                ? "bg-green-tint text-green"
+                                ? "bg-[#f4fbf8] text-green-ink"
                                 : "bg-red-tint text-red"
                           }`}
                         >
@@ -224,7 +224,7 @@ export default function ResultPage() {
                       </p>
                       <p className="num mt-1.5 text-[11.5px] font-bold">
                         <span className="font-semibold text-ink-3">正确答案 </span>
-                        <span className="text-green">
+                        <span className="text-green-ink">
                           {q.answer.length
                             ? q.answer.join(" ")
                             : q.answerText
@@ -234,7 +234,7 @@ export default function ResultPage() {
                         {mine.length ? (
                           <>
                             <span className="ml-4 font-semibold text-ink-3">你的 </span>
-                            <span className={r ? "text-green" : "text-red"}>{mine.join(" ")}</span>
+                            <span className={r ? "text-green-ink" : "text-red"}>{mine.join(" ")}</span>
                           </>
                         ) : null}
                       </p>
