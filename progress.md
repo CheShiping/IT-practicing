@@ -135,3 +135,10 @@
 - 提交 `b72c585`，推送 `8769a33..b72c585`（仍需绕过本机代理 + openssl）。
 - CI：run `46260607709`，headSha `b72c585761c4c01069c3e2a9dd6a2188266e2be0`，conclusion **success**（build + deploy 均通过）。
 
+### 切题抖动排查与修复（20:09-20:25）
+
+- 量化复现：从页面底部（scrollY 144、页高 988）切到未作答题（页高 844），一帧内 `scrollY 144→0`、题面 top `-52→92`；同时 `slide-in-*` 关键帧从 `opacity:0` 起，两帧后实测 `opacity:0`，整块题目先空白再淡入。动画 `translateX(24px)` 还带来 8px 横向溢出。三者叠加就是用户说的「抖动」。
+- 修复：`slide-in-right/left` 去掉 opacity 关键帧，只保留水平位移；QuizPage 根容器加 `overflow-x-clip` 消掉横向滚动；`window.scrollTo` 改 `behavior: smooth`。注意「长题→短题」时新页高 = 视口高，浏览器会把 scrollY 钳制到 0，平滑滚动仍被打断，但空白闪烁与横向晃动已消除。
+- 先红后绿：新增用例断言切题两帧后 `opacity ≥ 0.99` 且 `scrollWidth ≤ clientWidth`；旧构建实际 `opacity 0`、溢出 8px，两条依次 FAIL；改后 `npm run check` 19 步全 OK。
+- 截图：`build/verify/07g-no-jitter.png`（切题中间帧题目完整可见，无空白、无横向错位）。
+

@@ -286,11 +286,9 @@
 /* 切题：只做水平滑入，不再让题目本身「冒出来」 */
 @keyframes slide-in-right {
   from {
-    opacity: 0;
     transform: translateX(24px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -299,11 +297,9 @@
 }
 @keyframes slide-in-left {
   from {
-    opacity: 0;
     transform: translateX(-24px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }

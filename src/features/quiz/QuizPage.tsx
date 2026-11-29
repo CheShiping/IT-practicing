@@ -169,7 +169,7 @@ export default function QuizPage() {
     updateSession({ index: pos });
     // 位置同步进地址栏：已结束的会话（结果页回看）靠它定位，updateSession 只改进行中的会话
     navigate(`/quiz/${session.id}?q=${pos + 1}`, { replace: true });
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function go(delta: number) {
@@ -274,7 +274,7 @@ export default function QuizPage() {
   ];
 
   return (
-    <div className="min-h-dvh pb-24 md:pb-8">
+    <div className="min-h-dvh overflow-x-clip pb-24 md:pb-8">
       <TopBar
         title={session.title}
         kicker={`${KIND_LABEL[question.kind]} · 第 ${index + 1} / ${total} 题`}

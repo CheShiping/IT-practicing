@@ -422,6 +422,39 @@ await step("左右滑动切题并改为水平滑入", async () => {
   await page.screenshot({ path: `${OUT}/07f-swipe.png`, fullPage: true });
 });
 
+await step("切题不淡出、不产生横向溢出", async () => {
+  const anim = await page.evaluate(async () => {
+    const el = document.querySelector("[data-quiz-slide]");
+    const mk = (type, x) =>
+      new PointerEvent(type, {
+        pointerType: "touch",
+        bubbles: true,
+        clientX: x,
+        clientY: 240,
+        pointerId: 11,
+        isPrimary: true,
+      });
+    el.dispatchEvent(mk("pointerdown", 330));
+    el.dispatchEvent(mk("pointerup", 60));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const node = document.querySelector("[data-quiz-slide]");
+    return {
+      opacity: node ? getComputedStyle(node).opacity : null,
+      sw: document.documentElement.scrollWidth,
+      cw: document.documentElement.clientWidth,
+    };
+  });
+  if (anim.opacity !== null && Number(anim.opacity) < 0.99) {
+    throw new Error(`切题时内容不应淡出，实际 opacity ${anim.opacity}`);
+  }
+  if (anim.sw > anim.cw) {
+    throw new Error(`切题时横向溢出 ${anim.sw - anim.cw}px`);
+  }
+  await page.screenshot({ path: `${OUT}/07g-no-jitter.png` });
+  await page.getByRole("button", { name: "上一题" }).click();
+  await page.waitForTimeout(150);
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });
