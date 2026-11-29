@@ -142,3 +142,8 @@
 - 先红后绿：新增用例断言切题两帧后 `opacity ≥ 0.99` 且 `scrollWidth ≤ clientWidth`；旧构建实际 `opacity 0`、溢出 8px，两条依次 FAIL；改后 `npm run check` 19 步全 OK。
 - 截图：`build/verify/07g-no-jitter.png`（切题中间帧题目完整可见，无空白、无横向错位）。
 
+### 推送回执（20:25-20:30）
+
+- 提交 `8f4fb08`，推送 `99d2e34..8f4fb08`。
+- CI：run `46261289484`，headSha `8f4fb0867228b0fed9a6b6323c95a246138d81a6`，conclusion **success**（build + deploy 均通过）。
+
