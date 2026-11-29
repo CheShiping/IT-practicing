@@ -130,3 +130,8 @@
 - 先红后绿：在「选择选项并提交」用例里断言圆点 `rgb(94, 200, 160)`、两条文字 `rgb(23, 131, 97)`；旧构建实际圆点 `rgb(18, 133, 92)` 判 FAIL，改后 `npm run check` 19 步全 OK。
 - 核实选项字母块：判定后 class 为 `bg-green-bright`，`04-judged.png` 里偏蓝是 150ms `transition-colors` 中间帧，不是残留。
 
+### 推送回执（20:05-20:15）
+
+- 提交 `b72c585`，推送 `8769a33..b72c585`（仍需绕过本机代理 + openssl）。
+- CI：run `46260607709`，headSha `b72c585761c4c01069c3e2a9dd6a2188266e2be0`，conclusion **success**（build + deploy 均通过）。
+
