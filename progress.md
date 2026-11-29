@@ -110,3 +110,9 @@
 - `feature_list.json` 新增 `quiz-swipe-luminous-green`，`harness-gate` 转 done。
 - 浏览器段曾偶发一次 React #418 hydration warning，重跑后未复现，本次门禁输出无控制台错误。
 
+### 二次调色（用户反馈「太亮了，不够清新」）
+
+- `#21DE86` 偏荧光，改为低饱和薄荷绿 `--green-bright: #5EC8A0`（dark 下 `#4FBD92`）；边框透明度 70% → 55%，卡底 `#F4FBF8`，字母块深墨字 `#143D30`，勾 `#2E9C74`。判分文案仍用原 `--green`。
+- 先红后绿：把用例期望改成 `rgb(94, 200, 160)` 后旧构建实际 `rgb(33, 222, 134)` 判 FAIL；改完重跑 `npm run check` 退出码 0，19 步全 OK，无控制台错误。
+- 新截图：`build/verify/07e-correct-color.png`（D 选项柔和薄荷绿，字母块深字清晰）。
+

@@ -38,7 +38,7 @@ export function OptionItem({
           "hover:shadow-[var(--shadow-lift)] focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-yellow",
         selected &&
           "border-azure bg-[#e9f6ff] shadow-[0_1px_0_rgba(12,26,40,.04),0_8px_18px_rgba(0,139,215,.18)]",
-        correct && "border-green-bright/70 bg-[#f2fcf7]",
+        correct && "border-green-bright/55 bg-[#f4fbf8]",
         wrong && "border-red bg-red-tint",
         disabled && "cursor-default",
       )}
@@ -48,7 +48,7 @@ export function OptionItem({
           "num mt-[1px] flex size-[26px] shrink-0 items-center justify-center rounded-[8px] text-[12px] font-extrabold leading-none transition-colors",
           !selected && !correct && !wrong && "bg-[#dbeefb] text-ink",
           selected && "bg-azure text-white",
-          correct && "bg-green-bright text-[#0b3b2b]",
+          correct && "bg-green-bright text-[#143d30]",
           wrong && "bg-red text-white",
         )}
         aria-hidden
@@ -61,7 +61,7 @@ export function OptionItem({
       </span>
 
       {correct ? (
-        <Check className="mark mt-1 size-[18px] shrink-0 text-[#0e9b68]" aria-hidden />
+        <Check className="mark mt-1 size-[18px] shrink-0 text-[#2e9c74]" aria-hidden />
       ) : null}
       {wrong ? <X className="mark mt-1 size-[18px] shrink-0 text-red" aria-hidden /> : null}
       {selected ? <span className="sr-only">已选中</span> : null}

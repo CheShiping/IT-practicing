@@ -312,7 +312,7 @@ await step("选题浮层按板块过滤题量", async () => {
   await page.screenshot({ path: `${OUT}/07d-quiz-word.png`, fullPage: true });
 });
 
-await step("正确选项为透亮绿而非深绿", async () => {
+await step("正确选项为清新薄荷绿", async () => {
   await page.getByRole("button", { name: "背题" }).click();
   await page.waitForTimeout(200);
   const bg = await page.evaluate(() => {
@@ -320,8 +320,8 @@ await step("正确选项为透亮绿而非深绿", async () => {
     const mark = btn?.querySelector("span.num");
     return mark ? getComputedStyle(mark).backgroundColor : null;
   });
-  if (bg !== "rgb(33, 222, 134)") {
-    throw new Error(`正确选项字母块应为透亮绿 #21DE86，实际 ${bg}`);
+  if (bg !== "rgb(94, 200, 160)") {
+    throw new Error(`正确选项字母块应为清新薄荷绿 #5EC8A0，实际 ${bg}`);
   }
   await page.getByRole("button", { name: "刷题" }).click();
   await page.screenshot({ path: `${OUT}/07e-correct-color.png`, fullPage: true });
