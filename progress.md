@@ -116,3 +116,10 @@
 - 先红后绿：把用例期望改成 `rgb(94, 200, 160)` 后旧构建实际 `rgb(33, 222, 134)` 判 FAIL；改完重跑 `npm run check` 退出码 0，19 步全 OK，无控制台错误。
 - 新截图：`build/verify/07e-correct-color.png`（D 选项柔和薄荷绿，字母块深字清晰）。
 
+### 推送回执（19:57-20:05）
+
+- 提交：`57a4f43`（滑动切题 + 首版亮绿）、`630498c`（按反馈改薄荷绿）。
+- 推送：本机 schannel 报 `CRYPT_E_REVOCATION_OFFLINE`、openssl 走代理报 `unexpected eof`；绕过环境代理后 `git -c http.sslBackend=openssl push origin main` 成功，`876b240..630498c`。
+- CI：run `46260007458`，headSha `630498c105088490c7caeeb5d9bc9de658f5c9c4`，conclusion **success**（build 门禁 + deploy 均通过）。
+- 线上内容校验：CSS `assets/index-Ct4TsSQW.css` 含 `#5ec8a0` 与 `slide-in-right/left`，不再含 `#21de86`。
+
