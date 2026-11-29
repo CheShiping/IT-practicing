@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Check, ClipboardList, Loader2, NotebookPen, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,9 @@ export default function QuizPage() {
   const [exitOpen, setExitOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 切题方向：1 = 下一题（从右滑入），-1 = 上一题（从左滑入）
+  const [slideDir, setSlideDir] = useState<1 | -1>(1);
+  const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
 
   const jumpTo = params.get("q");
 
@@ -161,6 +164,8 @@ export default function QuizPage() {
   function goTo(next: number) {
     if (!session || !total) return;
     const pos = Math.min(total - 1, Math.max(0, next));
+    if (pos === index) return;
+    setSlideDir(pos > index ? 1 : -1);
     updateSession({ index: pos });
     // 位置同步进地址栏：已结束的会话（结果页回看）靠它定位，updateSession 只改进行中的会话
     navigate(`/quiz/${session.id}?q=${pos + 1}`, { replace: true });
@@ -169,6 +174,23 @@ export default function QuizPage() {
 
   function go(delta: number) {
     goTo(index + delta);
+  }
+
+  /** 触屏左右滑切题：只认 touch/pen，鼠标拖拽仍交给浏览器选字 */
+  function onSwipeStart(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "mouse" || !e.isPrimary) return;
+    swipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  }
+
+  function onSwipeEnd(e: React.PointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    // 横向要够远，且明显比纵向位移大，才不抢页面上下滚动
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    go(dx < 0 ? 1 : -1);
   }
 
   function finish() {
@@ -334,234 +356,243 @@ export default function QuizPage() {
         </aside>
 
         <div className="min-w-0">
-        {/* 题面卡 */}
-        <article key={question.id} className="rise card p-4">
-          <div className="mb-2 flex items-center gap-2">
-            {/* 这里的题号是练习内序号，和答题卡、顶部「第 n / N 题」同一套；原书题号另标 */}
-            <span className="num flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-azure text-[11.5px] font-extrabold text-white">
-              {index + 1}
-            </span>
-            <span className="shrink-0 text-[10.5px] font-bold text-ink-3">
-              {KIND_LABEL[question.kind]}
-            </span>
-            <span className="num truncate text-[10.5px] font-medium text-ink-3">
-              原书第 {question.bookNo ?? question.no} 题
-            </span>
-            <div className="ml-auto flex items-center gap-0.5">
-              <IconBtn
-                label={starred ? "取消收藏" : "收藏本题"}
-                active={starred}
-                onClick={() => toggleFavorite(question.id)}
-              >
-                <Star
-                  className={starred ? "size-4 fill-yellow text-ink" : "size-4"}
-                  aria-hidden
-                />
-              </IconBtn>
-              <IconBtn
-                label="笔记"
-                active={hasNote}
-                onClick={() => {
-                  setNoteText(notes[question.id]?.text ?? "");
-                  setNoteOpen(true);
-                }}
-              >
-                <NotebookPen className="size-4" aria-hidden />
-              </IconBtn>
-              <IconBtn label="答题卡" onClick={() => setSheetOpen(true)}>
-                <ClipboardList className="size-4" aria-hidden />
-              </IconBtn>
-            </div>
-          </div>
-
-          <p className="text-[16px] leading-[1.8] font-semibold text-ink">{question.stem}</p>
-
-          {multi && selected.length > 0 && !answered ? (
-            <p className="num mt-2 text-[11px] font-bold text-azure">已选 {selected.length} 项</p>
-          ) : null}
-        </article>
-
-        {/* 作答区：选择 / 填空 / 主观自评 */}
-        {mode === "choice" ? (
-          <div className="mt-3 space-y-2.5" role="group" aria-label="选项">
-            {options.map((o) => (
-              <OptionItem
-                key={o.key}
-                optionKey={o.key}
-                text={o.text}
-                state={optionState(o.key)}
-                disabled={answered}
-                onSelect={() => pick(o.key)}
-              />
-            ))}
-          </div>
-        ) : mode === "blank" ? (
-          isRecite ? (
-            <div className="card mt-3 p-4">
-              <p className="label">参考答案</p>
-              <p className="mt-1.5 text-[16px] leading-[1.8] font-semibold text-ink">
-                {question.answerText || "本题原书未给出答案"}
-              </p>
-            </div>
-          ) : (
-          <div className="card mt-3 p-4">
-            <label htmlFor="blank-answer" className="label block">
-              填入答案
-            </label>
-            <input
-              id="blank-answer"
-              value={answered ? (session.answers[question.id]?.[0] ?? blankInput) : blankInput}
-              onChange={(e) => setBlankInput(e.target.value)}
-              disabled={answered || isRecite}
-              enterKeyHint="done"
-              placeholder="写出关键词，多个空用顿号分隔"
-              className="mt-2 block w-full min-w-0 rounded-[12px] border-2 border-shell-2 bg-shell px-3 py-2.5 text-[15px] font-semibold text-ink outline-none transition-colors focus-visible:border-azure disabled:opacity-80"
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !answered && !isRecite && blankInput.trim()) submit();
-              }}
-            />
-            <p className="mt-1.5 text-[10.5px] leading-4 text-ink-3">
-              按关键词比对，忽略空格、全半角与标点；答案来自扫描件，个别字符可能有误差。
-            </p>
-          </div>
-          )
-        ) : (
-          <div className="card mt-3 p-4">
-            {selfShown || isRecite ? (
-              <>
-                <p className="label">参考答案</p>
-                <p className="mt-1.5 text-[14px] leading-[1.85] font-medium whitespace-pre-wrap text-ink">
-                  {question.answerText || question.analysis || "本题原书未给出参考答案"}
-                </p>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSelfShown(true)}
-                className="press w-full rounded-[12px] border-2 border-dashed border-azure/40 py-3.5 text-[13.5px] font-bold text-azure transition-colors hover:bg-[#e9f6ff] active:translate-y-[1px]"
-              >
-                先在纸上作答，写好后再看参考答案
-              </button>
-            )}
-          </div>
-        )}
-
-        {/* 判定 */}
-        {answered && !isRecite && mode !== "self" ? (
-          <section
-            role="status"
-            aria-live="polite"
-            className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
-              correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`flex size-7 items-center justify-center rounded-full text-white ${
-                  correct ? "bg-green" : "bg-red"
-                }`}
-              >
-                {correct ? (
-                  <Check className="size-4" strokeWidth={3} aria-hidden />
-                ) : (
-                  <X className="size-4" strokeWidth={3} aria-hidden />
-                )}
+        {/* 整题作为滑动单元：切题时只做水平滑入，底栏不跟着动 */}
+        <div
+          key={`${session.id}-${index}`}
+          data-quiz-slide
+          onPointerDown={onSwipeStart}
+          onPointerUp={onSwipeEnd}
+          className={`touch-pan-y ${slideDir > 0 ? "slide-in-right" : "slide-in-left"}`}
+        >
+          {/* 题面卡 */}
+          <article className="card p-4">
+            <div className="mb-2 flex items-center gap-2">
+              {/* 这里的题号是练习内序号，和答题卡、顶部「第 n / N 题」同一套；原书题号另标 */}
+              <span className="num flex size-7 shrink-0 items-center justify-center rounded-[8px] bg-azure text-[11.5px] font-extrabold text-white">
+                {index + 1}
               </span>
-              <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
-                {correct ? "答对了" : "答错了"}
-              </p>
-              <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
-                累计正确率 {globalAccuracy()}%
-              </p>
+              <span className="shrink-0 text-[10.5px] font-bold text-ink-3">
+                {KIND_LABEL[question.kind]}
+              </span>
+              <span className="num truncate text-[10.5px] font-medium text-ink-3">
+                原书第 {question.bookNo ?? question.no} 题
+              </span>
+              <div className="ml-auto flex items-center gap-0.5">
+                <IconBtn
+                  label={starred ? "取消收藏" : "收藏本题"}
+                  active={starred}
+                  onClick={() => toggleFavorite(question.id)}
+                >
+                  <Star
+                    className={starred ? "size-4 fill-yellow text-ink" : "size-4"}
+                    aria-hidden
+                  />
+                </IconBtn>
+                <IconBtn
+                  label="笔记"
+                  active={hasNote}
+                  onClick={() => {
+                    setNoteText(notes[question.id]?.text ?? "");
+                    setNoteOpen(true);
+                  }}
+                >
+                  <NotebookPen className="size-4" aria-hidden />
+                </IconBtn>
+                <IconBtn label="答题卡" onClick={() => setSheetOpen(true)}>
+                  <ClipboardList className="size-4" aria-hidden />
+                </IconBtn>
+              </div>
             </div>
-            <dl className="num mt-2.5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[12.5px]">
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-[10.5px] font-semibold text-ink-3">正确答案</dt>
-                <dd className="min-w-0 font-extrabold text-green">
-                  {mode === "blank" ? question.answerText : question.answer.join(" ")}
-                </dd>
-              </div>
-              <div className="flex items-baseline gap-1.5">
-                <dt className="text-[10.5px] font-semibold text-ink-3">
-                  {mode === "blank" ? "你写的" : "你选的"}
-                </dt>
-                <dd className={`min-w-0 font-extrabold ${correct ? "text-green" : "text-red"}`}>
-                  {(mode === "blank"
-                    ? (session.answers[question.id]?.[0] ?? blankInput)
-                    : selected.join(" ")) || "未作答"}
-                </dd>
-              </div>
-            </dl>
-            {mode === "blank" && !correct ? (
-              <button
-                type="button"
-                onClick={amend}
-                className="mt-2.5 inline-flex items-center gap-1 rounded-[8px] border border-ink-3/35 px-2.5 py-1 text-[11px] font-bold text-ink-2 transition-colors hover:bg-white"
-              >
-                我写的是参考答案（算我对）
-              </button>
+
+            <p className="text-[16px] leading-[1.8] font-semibold text-ink">{question.stem}</p>
+
+            {multi && selected.length > 0 && !answered ? (
+              <p className="num mt-2 text-[11px] font-bold text-azure">已选 {selected.length} 项</p>
             ) : null}
-          </section>
-        ) : null}
+          </article>
 
-        {/* 主观题自评结果 */}
-        {answered && !isRecite && mode === "self" ? (
-          <section
-            role="status"
-            aria-live="polite"
-            className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
-              correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <span
-                className={`flex size-7 items-center justify-center rounded-full text-white ${
-                  correct ? "bg-green" : "bg-red"
-                }`}
-              >
-                {correct ? (
-                  <Check className="size-4" strokeWidth={3} aria-hidden />
-                ) : (
-                  <X className="size-4" strokeWidth={3} aria-hidden />
-                )}
-              </span>
-              <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
-                自评{correct ? "答对" : "答错"}
-              </p>
-              <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
-                累计正确率 {globalAccuracy()}%
+          {/* 作答区：选择 / 填空 / 主观自评 */}
+          {mode === "choice" ? (
+            <div className="mt-3 space-y-2.5" role="group" aria-label="选项">
+              {options.map((o) => (
+                <OptionItem
+                  key={o.key}
+                  optionKey={o.key}
+                  text={o.text}
+                  state={optionState(o.key)}
+                  disabled={answered}
+                  onSelect={() => pick(o.key)}
+                />
+              ))}
+            </div>
+          ) : mode === "blank" ? (
+            isRecite ? (
+              <div className="card mt-3 p-4">
+                <p className="label">参考答案</p>
+                <p className="mt-1.5 text-[16px] leading-[1.8] font-semibold text-ink">
+                  {question.answerText || "本题原书未给出答案"}
+                </p>
+              </div>
+            ) : (
+            <div className="card mt-3 p-4">
+              <label htmlFor="blank-answer" className="label block">
+                填入答案
+              </label>
+              <input
+                id="blank-answer"
+                value={answered ? (session.answers[question.id]?.[0] ?? blankInput) : blankInput}
+                onChange={(e) => setBlankInput(e.target.value)}
+                disabled={answered || isRecite}
+                enterKeyHint="done"
+                placeholder="写出关键词，多个空用顿号分隔"
+                className="mt-2 block w-full min-w-0 rounded-[12px] border-2 border-shell-2 bg-shell px-3 py-2.5 text-[15px] font-semibold text-ink outline-none transition-colors focus-visible:border-azure disabled:opacity-80"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !answered && !isRecite && blankInput.trim()) submit();
+                }}
+              />
+              <p className="mt-1.5 text-[10.5px] leading-4 text-ink-3">
+                按关键词比对，忽略空格、全半角与标点；答案来自扫描件，个别字符可能有误差。
               </p>
             </div>
-            <p className="mt-1.5 text-[11px] leading-4 text-ink-3">
-              主观题没有标准判分，按你的自评计入正确率与错题本。
-            </p>
-          </section>
-        ) : null}
+            )
+          ) : (
+            <div className="card mt-3 p-4">
+              {selfShown || isRecite ? (
+                <>
+                  <p className="label">参考答案</p>
+                  <p className="mt-1.5 text-[14px] leading-[1.85] font-medium whitespace-pre-wrap text-ink">
+                    {question.answerText || question.analysis || "本题原书未给出参考答案"}
+                  </p>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelfShown(true)}
+                  className="press w-full rounded-[12px] border-2 border-dashed border-azure/40 py-3.5 text-[13.5px] font-bold text-azure transition-colors hover:bg-[#e9f6ff] active:translate-y-[1px]"
+                >
+                  先在纸上作答，写好后再看参考答案
+                </button>
+              )}
+            </div>
+          )}
 
-        {/* 解析 */}
-        {answered ? (
-          <section className="card mt-3 p-4">
-            <p className="label">解析</p>
-            {mode === "blank" && analysisIsAnswer ? (
-              <p className="mt-1.5 text-[13px] leading-6 text-ink-3">
-                原书对填空题只给出答案，未另附解析。
+          {/* 判定 */}
+          {answered && !isRecite && mode !== "self" ? (
+            <section
+              role="status"
+              aria-live="polite"
+              className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
+                correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex size-7 items-center justify-center rounded-full text-white ${
+                    correct ? "bg-green" : "bg-red"
+                  }`}
+                >
+                  {correct ? (
+                    <Check className="size-4" strokeWidth={3} aria-hidden />
+                  ) : (
+                    <X className="size-4" strokeWidth={3} aria-hidden />
+                  )}
+                </span>
+                <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                  {correct ? "答对了" : "答错了"}
+                </p>
+                <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
+                  累计正确率 {globalAccuracy()}%
+                </p>
+              </div>
+              <dl className="num mt-2.5 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-[12.5px]">
+                <div className="flex items-baseline gap-1.5">
+                  <dt className="text-[10.5px] font-semibold text-ink-3">正确答案</dt>
+                  <dd className="min-w-0 font-extrabold text-green">
+                    {mode === "blank" ? question.answerText : question.answer.join(" ")}
+                  </dd>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <dt className="text-[10.5px] font-semibold text-ink-3">
+                    {mode === "blank" ? "你写的" : "你选的"}
+                  </dt>
+                  <dd className={`min-w-0 font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                    {(mode === "blank"
+                      ? (session.answers[question.id]?.[0] ?? blankInput)
+                      : selected.join(" ")) || "未作答"}
+                  </dd>
+                </div>
+              </dl>
+              {mode === "blank" && !correct ? (
+                <button
+                  type="button"
+                  onClick={amend}
+                  className="mt-2.5 inline-flex items-center gap-1 rounded-[8px] border border-ink-3/35 px-2.5 py-1 text-[11px] font-bold text-ink-2 transition-colors hover:bg-white"
+                >
+                  我写的是参考答案（算我对）
+                </button>
+              ) : null}
+            </section>
+          ) : null}
+
+          {/* 主观题自评结果 */}
+          {answered && !isRecite && mode === "self" ? (
+            <section
+              role="status"
+              aria-live="polite"
+              className={`verdict mt-3 rounded-[16px] border-2 p-3.5 ${
+                correct ? "border-green bg-green-tint" : "border-red bg-red-tint"
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex size-7 items-center justify-center rounded-full text-white ${
+                    correct ? "bg-green" : "bg-red"
+                  }`}
+                >
+                  {correct ? (
+                    <Check className="size-4" strokeWidth={3} aria-hidden />
+                  ) : (
+                    <X className="size-4" strokeWidth={3} aria-hidden />
+                  )}
+                </span>
+                <p className={`text-[15px] font-extrabold ${correct ? "text-green" : "text-red"}`}>
+                  自评{correct ? "答对" : "答错"}
+                </p>
+                <p className="num ml-auto text-[10.5px] font-semibold text-ink-3">
+                  累计正确率 {globalAccuracy()}%
+                </p>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-4 text-ink-3">
+                主观题没有标准判分，按你的自评计入正确率与错题本。
               </p>
-            ) : analysisIsAnswer ? (
-              <p className="mt-1.5 text-[13px] leading-6 text-ink-3">
-                本题的「解析」与上方参考答案是同一段内容，原书未另附解析。
+            </section>
+          ) : null}
+
+          {/* 解析 */}
+          {answered ? (
+            <section className="card mt-3 p-4">
+              <p className="label">解析</p>
+              {mode === "blank" && analysisIsAnswer ? (
+                <p className="mt-1.5 text-[13px] leading-6 text-ink-3">
+                  原书对填空题只给出答案，未另附解析。
+                </p>
+              ) : analysisIsAnswer ? (
+                <p className="mt-1.5 text-[13px] leading-6 text-ink-3">
+                  本题的「解析」与上方参考答案是同一段内容，原书未另附解析。
+                </p>
+              ) : question.analysis ? (
+                <p className="mt-1.5 text-[14px] leading-[1.85] font-medium text-ink">
+                  {question.analysis}
+                </p>
+              ) : (
+                <p className="mt-1.5 text-[13px] text-ink-3">原书未给出解析。</p>
+              )}
+              <p className="num mt-3 border-t border-shell-2 pt-2 text-[10px] text-ink-3">
+                原书第 {question.source.page} 页 · {question.source.book}
               </p>
-            ) : question.analysis ? (
-              <p className="mt-1.5 text-[14px] leading-[1.85] font-medium text-ink">
-                {question.analysis}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-[13px] text-ink-3">原书未给出解析。</p>
-            )}
-            <p className="num mt-3 border-t border-shell-2 pt-2 text-[10px] text-ink-3">
-              原书第 {question.source.page} 页 · {question.source.book}
-            </p>
-          </section>
-        ) : null}
+            </section>
+          ) : null}
+        </div>
 
         {/* 底部操作：移动端固定，桌面端跟在内容后面 */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-shell-2 bg-paper px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mt-4 md:border-0 md:bg-transparent md:p-0">

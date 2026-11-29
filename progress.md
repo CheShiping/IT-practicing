@@ -90,3 +90,23 @@
 - 线上 UI（390px 真实浏览器，`?q=182`）：徽标 182、答题卡当前格 182、顶部「第 182 / 340 题」；点「上一题」→ 181。截图 `build/shots/live-qno.png`。控制台仅 `/quiz/:id` 的 404 兜底，属预期。
 
 
+## 答题页左右滑切题 + 正确选项透亮绿（19:49-20:05）
+
+### 做了什么
+
+- 手势：整题包进 `data-quiz-slide` 容器，`onPointerDown / onPointerUp` 只认 touch/pen（鼠标拖拽仍交给浏览器选字）；横向位移 ≥56px 且大于纵向 1.4 倍才切题，`touch-pan-y` 保留纵向滚动。
+- 动效：去掉题面卡的 `rise` 上浮出现；新增 `slide-in-right` / `slide-in-left`（24px 位移 + 淡入，220ms ease-out），由 `slideDir` 按切题方向选择，底部操作栏不跟着动。`prefers-reduced-motion` 与 `data-reduce-motion` 两处都映射到 fade-only。
+- 颜色：新增 `--green-bright: #21de86`（dark 下 `#2fe39a`）；正确选项字母块改亮绿底 + 深墨字，边框亮绿 70%，卡底极浅绿雾，勾用 `#0e9b68`。判分文案仍用原 `--green` 保对比度。
+- `goTo()` 增加同题短路，点当前题不重复触发动画。
+
+### 先红后绿
+
+- 先在 `scripts/verify.mjs` 加两条用例并跑 `node scripts/check.mjs`：颜色实际 `rgb(18, 133, 92)`、找不到 `data-quiz-slide`，两条 FAIL。
+- 改完后补第三条「纵向滑动不切题」用例，重跑 `npm run check`：退出码 0，19 步全 OK，无控制台错误（typecheck / lint / build / 浏览器段）。lint 仍只有既有 13 条 warning，0 error。
+
+### 证据
+
+- 截图：`build/verify/07e-correct-color.png`（背题模式，D 选项亮绿透亮、深字清晰）、`07f-swipe.png`（滑动往返后停在第 1 题，布局无错位）。
+- `feature_list.json` 新增 `quiz-swipe-luminous-green`，`harness-gate` 转 done。
+- 浏览器段曾偶发一次 React #418 hydration warning，重跑后未复现，本次门禁输出无控制台错误。
+

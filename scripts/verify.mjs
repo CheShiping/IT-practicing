@@ -312,6 +312,96 @@ await step("选题浮层按板块过滤题量", async () => {
   await page.screenshot({ path: `${OUT}/07d-quiz-word.png`, fullPage: true });
 });
 
+await step("正确选项为透亮绿而非深绿", async () => {
+  await page.getByRole("button", { name: "背题" }).click();
+  await page.waitForTimeout(200);
+  const bg = await page.evaluate(() => {
+    const btn = document.querySelector('[aria-label^="选项"][aria-pressed="true"]');
+    const mark = btn?.querySelector("span.num");
+    return mark ? getComputedStyle(mark).backgroundColor : null;
+  });
+  if (bg !== "rgb(33, 222, 134)") {
+    throw new Error(`正确选项字母块应为透亮绿 #21DE86，实际 ${bg}`);
+  }
+  await page.getByRole("button", { name: "刷题" }).click();
+  await page.screenshot({ path: `${OUT}/07e-correct-color.png`, fullPage: true });
+});
+
+await step("左右滑动切题并改为水平滑入", async () => {
+  const has = await page.evaluate(() => Boolean(document.querySelector("[data-quiz-slide]")));
+  if (!has) throw new Error("找不到可滑动的题目容器 data-quiz-slide");
+
+  const pos = async () => {
+    const m = (await page.textContent("body")).match(/第\s*(\d+)\s*\/\s*\d+\s*题/);
+    return m ? Number(m[1]) : 0;
+  };
+  const swipe = async (fromX, toX) => {
+    await page.evaluate(
+      ([from, to]) => {
+        const el = document.querySelector("[data-quiz-slide]");
+        const mk = (type, x) =>
+          new PointerEvent(type, {
+            pointerType: "touch",
+            bubbles: true,
+            clientX: x,
+            clientY: 240,
+            pointerId: 7,
+            isPrimary: true,
+          });
+        el.dispatchEvent(mk("pointerdown", from));
+        el.dispatchEvent(mk("pointerup", to));
+      },
+      [fromX, toX],
+    );
+    await page.waitForTimeout(350);
+  };
+
+  const before = await pos();
+  await swipe(330, 60);
+  const afterNext = await pos();
+  if (afterNext !== before + 1) throw new Error(`左滑应到第 ${before + 1} 题，实际 ${afterNext}`);
+  const animNext = await page.evaluate(
+    () => getComputedStyle(document.querySelector("[data-quiz-slide]")).animationName,
+  );
+  if (!/slide-in-right/.test(animNext)) throw new Error(`左滑应水平滑入，实际 ${animNext}`);
+
+  await swipe(60, 330);
+  const afterPrev = await pos();
+  if (afterPrev !== before) throw new Error(`右滑应回到第 ${before} 题，实际 ${afterPrev}`);
+  const animPrev = await page.evaluate(
+    () => getComputedStyle(document.querySelector("[data-quiz-slide]")).animationName,
+  );
+  if (!/slide-in-left/.test(animPrev)) throw new Error(`右滑应水平滑入，实际 ${animPrev}`);
+
+  const articleAnim = await page.evaluate(
+    () => getComputedStyle(document.querySelector("article")).animationName,
+  );
+  if (articleAnim === "rise-in") throw new Error("题面卡仍有上浮出现动效");
+
+  // 纵向滑动是页面滚动，不能被判成切题
+  await page.evaluate(() => {
+    const el = document.querySelector("[data-quiz-slide]");
+    const mk = (type, y) =>
+      new PointerEvent(type, {
+        pointerType: "touch",
+        bubbles: true,
+        clientX: 200,
+        clientY: y,
+        pointerId: 9,
+        isPrimary: true,
+      });
+    el.dispatchEvent(mk("pointerdown", 300));
+    el.dispatchEvent(mk("pointerup", 160));
+  });
+  await page.waitForTimeout(200);
+  const afterVertical = await pos();
+  if (afterVertical !== before) {
+    throw new Error(`纵向滑动不应切题，实际从第 ${before} 题到了 ${afterVertical}`);
+  }
+
+  await page.screenshot({ path: `${OUT}/07f-swipe.png`, fullPage: true });
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });

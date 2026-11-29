@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-23",
+  "updatedAt": "2026-11-29",
   "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
@@ -30,7 +30,7 @@
     {
       "id": "harness-gate",
       "title": "一条命令门禁 + 推送回执",
-      "status": "active",
+      "status": "done",
       "acceptance": [
         "npm run check 一条命令跑完 typecheck / lint / build / 浏览器主流程",
         "浏览器段能自动起停 4180 类 Pages 服务器，不依赖手动开终端",
@@ -41,6 +41,22 @@
         "npm run check 退出码 0，17 步全 OK（2026-11-23）",
         "build/verify/01-home.png … 08-desktop.png",
         "commit bb339b8 / 9abbfc4（未推送）"
+      ]
+    },
+    {
+      "id": "quiz-swipe-luminous-green",
+      "title": "答题页左右滑切题 + 正确选项透亮绿",
+      "status": "active",
+      "acceptance": [
+        "390px 练习页在题目区左滑切到下一题、右滑回到上一题，顶部与题面题号同步变化",
+        "切题时整题水平滑入，题面卡不再有上浮出现动效（animation-name 不是 rise-in）",
+        "纵向滑动仍是页面滚动，不会误切题",
+        "背题模式下正确选项字母块为透亮绿 #21DE86 配深色字，边框与卡底同步调亮"
+      ],
+      "evidence": [
+        "先红：颜色用例实际 rgb(18, 133, 92)；滑动用例找不到 data-quiz-slide",
+        "npm run check 退出码 0，19 步全 OK，无控制台错误（2026-11-29）",
+        "build/verify/07e-correct-color.png / 07f-swipe.png"
       ]
     }
   ]
