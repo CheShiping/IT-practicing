@@ -147,3 +147,40 @@
 - 提交 `8f4fb08`，推送 `99d2e34..8f4fb08`。
 - CI：run `46261289484`，headSha `8f4fb0867228b0fed9a6b6323c95a246138d81a6`，conclusion **success**（build + deploy 均通过）。
 
+
+## 题库文本全量扫描与字符修复（2026-12-01）
+
+### 扫描范围
+
+- `public/data/chapters/ch1..ch7.json`，1942 题、9397 个文本字段（题干 / 选项 / 解析）；另核对 `manifest.json`、`units.json`、`legacy.json`。
+- 检查项：U+FFFD 替换符、控制字符、零宽字符、NBSP、HTML 实体、GBK 误解码残留（锟斤拷 / 烫烫烫）、UTF-8 双重编码、私用区字符。
+- 结论：**文件层编码全部合法 UTF-8，上述编码类缺陷 0 处**。真正的问题是 PDF 文字层的 OCR 字形混淆与版面噪声。
+
+### 修复结果
+
+`python scripts/fix_text.py`（幂等，`--dry-run` 只统计）改动 1513 个字段、2076 处：
+
+| 规则 | 处数 | 说明 |
+|---|---|---|
+| 汉字间空格 | 1196 | PDF 换行残留；选择题/判断题题干与全部解析清理，填空题干保留空位 |
+| 英文断词 | 465 | `Exce l`→`Excel`、`Sh eet`→`Sheet`、`Pow erPoint`→`PowerPoint`，仅合并后命中语料内干净写法才动作 |
+| 字形混淆 | 279 | `羊`→`单`（单击/单元格/菜单）、`文挡`→`文档`、`页屑/页肩`→`页眉`、`按纽`→`按钮`、`崩渍`→`崩溃`、`优雯`→`优秀`、`精靳`→`精析`、`戚本`→`成本`、`踊鼓`→`硒鼓`、`垣行`→`运行`、`插庄`→`插槽`、`怅户`→`账户` |
+| Ctrl 归一 | 99 | `Ctr!` / `Ct rl` / `Ctr！` → `Ctrl` |
+| £→E | 13 | `3£5.7`、`£2` 单元格地址 |
+| Sheet1 归一 | 12 | `Sh eet l` → `Sheet1` |
+| 句号→0 | 5 | 二进制语境的「“。”」→「“0”」，按题目关键词限定 |
+| 非法字符* | 3 | Windows 文件名非法字符表里被认成 `关` / `兴` / `1` |
+| 封面广告截断 | 2 | `ch7-analysis-5` 卷尾 ISBN / QQ 群 / 定价广告 |
+| 数字断行 / 页眉残片 | 2 | — |
+
+修正后抽掉全部空格仍不变的差异共 44 类，结构校验 0 差异：题目 id、序号、题型、选项 key、答案数组、页码全部未动。
+
+### 未处理（12 项，见 `build/text-fix-report.json` 的 `unhandled`）
+
+整段是图片内文字的 OCR 噪声，逐字猜测等于改写原文，需照原书重录：`ch3-w-comprehensive-11/12/13`、`ch3-w-blank-9`、`ch3-w-single-27`、`ch3-p-comprehensive-10/12`、`ch3-e-analysis-6`、`ch3-e-comprehensive-14/15`、`ch1-comprehensive-1`、`ch2-judge-53`（答案区串行）。
+
+### 门禁与证据
+
+- `npm run check` 退出码 0，20 步全 OK，无控制台错误（typecheck / lint / build / 浏览器段）。
+- 报告：`build/text-fix-report.json`（逐字段改动与样例）。
+- 脚本：`scripts/fix_text.py`；二次运行改动 0 处，确认幂等。

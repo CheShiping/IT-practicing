@@ -30,6 +30,7 @@ dist-ssr
 # 本地工具产物
 build/*
 !build/data-report.json
+!build/text-fix-report.json
 .workbuddy/
 
 # 设计工作材料（不随站点发布）

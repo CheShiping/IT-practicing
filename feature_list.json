@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-01",
   "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
@@ -25,7 +25,10 @@
         "填空题输入答案后能按归一化规则判分并显示正误",
         "主观题可揭示参考答案后自评，且不计入客观题得分"
       ],
-      "evidence": ["commit 29a9175", "build/verify/03-quiz.png"]
+      "evidence": [
+        "commit 29a9175",
+        "build/verify/03-quiz.png"
+      ]
     },
     {
       "id": "harness-gate",
@@ -46,7 +49,7 @@
     {
       "id": "quiz-swipe-luminous-green",
       "title": "答题页左右滑切题 + 正确选项透亮绿",
-      "status": "active",
+      "status": "done",
       "acceptance": [
         "390px 练习页在题目区左滑切到下一题、右滑回到上一题，顶部与题面题号同步变化",
         "切题时整题水平滑入，题面卡不再有上浮出现动效（animation-name 不是 rise-in）",
@@ -62,6 +65,23 @@
         "commit 57a4f43 / 630498c / b72c585 / 8f4fb08；CI run 46261289484 conclusion success",
         "build/verify/04-judged.png（判定卡圆点、答对了、正确答案三处青绿）",
         "build/verify/07g-no-jitter.png（切题中间帧内容完整、无空白）"
+      ]
+    },
+    {
+      "id": "bank-text-repair",
+      "title": "题库文本乱码与字形错乱修复",
+      "status": "done",
+      "acceptance": [
+        "7 个章节 JSON 全量扫描 U+FFFD、控制符、零宽、NBSP、GBK 误解码、双重编码，编码类缺陷为 0",
+        "字形混淆按规则表修复：单元格/单击/菜单、文档、页眉、按钮、崩溃、成本、硒鼓、Ctrl、Excel 等，改动可逐条在报告里查到",
+        "修复不改题目 id、序号、题型、选项 key、答案数组与页码，结构校验 0 差异",
+        "整段不可还原的图片文字进入未处理清单，标明题号、字段与原因",
+        "scripts/fix_text.py 二次运行改动 0 处，具备幂等性"
+      ],
+      "evidence": [
+        "python scripts/fix_text.py：1513 个字段 / 2076 处改动；二次运行 0 处",
+        "build/text-fix-report.json（逐字段改动、样例、12 项未处理）",
+        "npm run check 退出码 0，20 步全 OK，无控制台错误（2026-12-01）"
       ]
     }
   ]
