@@ -191,3 +191,35 @@
 - 改走 GitHub Git Data API（blobs → tree → commit → PATCH ref），提交 `cbb041a1`，父提交 `57af852`，树 `44934040` 与本机提交完全一致；随后按同一元数据在本地重建该提交对象，`refs/heads/main` 与 `refs/remotes/origin/main` 均已对齐。
 - CI：run `46627609002`，headSha `cbb041a1dc5dea890ef62b6fdcf951db9d942850`，conclusion **success**（build + deploy 均通过）。
 - 线上内容校验：`data/chapters/ch6.json` 含「崩溃」1 处、`崩渍` 0；`ch3.json` 含「单元格」669 处；`ch1/ch3/ch6` 中 `羊`、`Ctr!`、`Exce l` 均为 0。
+
+## 题目配图：从扫描页裁图并内嵌到题干（2026-12-01）
+
+### 动机
+
+题库里 38 道题的题干带图号（图3-37、图1-4…），PDF 又只有整页扫描图 + OCR 文字层，所以此前的题干只剩图内文字被 OCR 出来的噪声。这轮把原书插图直接切出来挂到题目上。
+
+### 提取
+
+`python scripts/extract_figures.py`：按题干图号（图3-37 / 图337 / 图3 37 统一成 3-37）在 ±2 页内找独立图注行，再从「题干块底部」裁到「图注底部」，按像素去白边，200dpi 灰度转 WebP（≤1400px 宽），共 37 张、约 1.3 MB。
+
+- 三种版面分别处理：图在题干下（多数）、图与题干行重叠（用题干块顶部起裁）、同图被多题共用（按图注坐标复用同一张）。
+- `ch3-w-blank-9` 的两张并排小图自动定位失败，改为手工框定 `MANUAL`。
+- 图注归一：`图3 37` → `图3-37`。
+- 结果写入题目 JSON 的 `figure` 字段（src / caption / page / w / h），并生成 `public/figures/index.json`。
+
+### 前端
+
+- 新增 `src/components/common/QuestionFigure.tsx`：白卡承载扫描图，手机端 max-h 300px、桌面 420px，点开 Dialog 看原尺寸；图注「原书插图 · 图3-37」。
+- 接入答题页（含背题模式）与结果页（缩略图，max-h 96px）。
+- `Question` 类型补 `figure?: QuestionFigure`。
+
+### 题干收敛
+
+`python scripts/clean_figure_stems.py`：把这 12 道整段噪声题的题干裁成「引言 + 设问」，图内正文交给配图承载。逐条规则写死在脚本里（引言锚点 + 第一个（1）），并清掉页眉残片、重复句号、`缩世`→`缩进`。
+`ch2-judge-53` 没有图，只清尾部乱码行。
+
+### 证据
+
+- `npm run check` 退出码 0，21 步全 OK；新增用例「题干配图可加载且不溢出」：断言 `img[src*=figures/]` 的 `naturalWidth > 200`，且 390px 下 `scrollWidth == clientWidth`。
+- 截图：`build/verify/09-figure.png`（手机）、`build/verify/fig-mobile.png` / `fig-desktop.png`。
+- 联系表：`build/figsheet.png`（37 张逐一看过，表头/边框/图注完整）。

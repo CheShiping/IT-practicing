@@ -24,6 +24,7 @@ import {
 import { PageContainer, TopBar } from "@/components/layout/AppShell";
 import { OptionItem, type OptionState } from "@/components/common/OptionItem";
 import { AnswerSheet, type SheetGroup } from "@/components/common/AnswerSheet";
+import { QuestionFigure } from "@/components/common/QuestionFigure";
 import { judge, judgeBlank, loadChapter } from "@/data/loader";
 import { answerModeOf, KIND_LABEL, type Question } from "@/data/types";
 import { useAppStore } from "@/store/useAppStore";
@@ -405,6 +406,14 @@ export default function QuizPage() {
             </div>
 
             <p className="text-[16px] leading-[1.8] font-semibold text-ink">{question.stem}</p>
+
+            {question.figure ? (
+              <QuestionFigure
+                figure={question.figure}
+                alt={question.stem.slice(0, 24)}
+                className="mt-3"
+              />
+            ) : null}
 
             {multi && selected.length > 0 && !answered ? (
               <p className="num mt-2 text-[11px] font-bold text-azure">已选 {selected.length} 项</p>

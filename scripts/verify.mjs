@@ -455,6 +455,39 @@ await step("切题不淡出、不产生横向溢出", async () => {
   await page.waitForTimeout(150);
 });
 
+await step("题干配图可加载且不溢出", async () => {
+  await page.evaluate(() => {
+    const s = {
+      id: "fig-check",
+      unitIds: [],
+      chapterIds: ["ch3"],
+      mode: "quiz",
+      title: "配图校验",
+      questionIds: ["ch3-w-comprehensive-11", "ch3-w-single-11"],
+      index: 0,
+      answers: {},
+      revealed: {},
+      results: {},
+      startedAt: Date.now(),
+    };
+    localStorage.setItem(
+      "msz.v1.app",
+      JSON.stringify({ state: { sessions: [s], current: s }, version: 1 }),
+    );
+  });
+  await page.goto(`${BASE}/quiz/fig-check`, { waitUntil: "networkidle" });
+  const img = page.locator('img[src*="figures/"]').first();
+  await img.waitFor({ timeout: 10000 });
+  if (!(await img.evaluate((el) => el.complete && el.naturalWidth > 200))) {
+    throw new Error("配图未成功加载");
+  }
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (over > 0) throw new Error(`配图导致横向溢出 ${over}px`);
+  await page.screenshot({ path: `${OUT}/09-figure.png`, fullPage: true });
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });

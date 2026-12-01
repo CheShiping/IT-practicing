@@ -1,0 +1,254 @@
+{
+  "ch1-single-109": {
+    "src": "figures/ch1-single-109.webp",
+    "caption": "图1-1",
+    "page": 15,
+    "w": 793,
+    "h": 319
+  },
+  "ch1-single-118": {
+    "src": "figures/ch1-single-118.webp",
+    "caption": "图1-2",
+    "page": 16,
+    "w": 1291,
+    "h": 292
+  },
+  "ch1-single-121": {
+    "src": "figures/ch1-single-121.webp",
+    "caption": "图1-3",
+    "page": 16,
+    "w": 221,
+    "h": 226
+  },
+  "ch1-single-132": {
+    "src": "figures/ch1-single-132.webp",
+    "caption": "图1-4",
+    "page": 17,
+    "w": 1296,
+    "h": 196
+  },
+  "ch1-comprehensive-1": {
+    "src": "figures/ch1-comprehensive-1.webp",
+    "caption": "图1-5",
+    "page": 29,
+    "w": 703,
+    "h": 339
+  },
+  "ch1-comprehensive-3": {
+    "src": "figures/ch1-comprehensive-3.webp",
+    "caption": "图1-6",
+    "page": 30,
+    "w": 773,
+    "h": 310
+  },
+  "ch3-w-single-11": {
+    "src": "figures/ch3-w-single-11.webp",
+    "caption": "图3-2",
+    "page": 59,
+    "w": 670,
+    "h": 308
+  },
+  "ch3-w-single-27": {
+    "src": "figures/ch3-w-single-27.webp",
+    "caption": "图3-3",
+    "page": 60,
+    "w": 887,
+    "h": 340
+  },
+  "ch3-w-single-28": {
+    "src": "figures/ch3-w-single-28.webp",
+    "caption": "图3-4",
+    "page": 61,
+    "w": 1400,
+    "h": 383
+  },
+  "ch3-w-single-99": {
+    "src": "figures/ch3-w-single-99.webp",
+    "caption": "图3-7",
+    "page": 68,
+    "w": 1172,
+    "h": 334
+  },
+  "ch3-e-single-25": {
+    "src": "figures/ch3-e-single-25.webp",
+    "caption": "图3-9",
+    "page": 73,
+    "w": 396,
+    "h": 242
+  },
+  "ch3-e-single-42": {
+    "src": "figures/ch3-e-single-42.webp",
+    "caption": "图3-14",
+    "page": 76,
+    "w": 1203,
+    "h": 266
+  },
+  "ch3-e-single-157": {
+    "src": "figures/ch3-e-single-157.webp",
+    "caption": "图3-18",
+    "page": 86,
+    "w": 1357,
+    "h": 286
+  },
+  "ch3-e-single-158": {
+    "src": "figures/ch3-e-single-158.webp",
+    "caption": "图3-22",
+    "page": 95,
+    "w": 409,
+    "h": 337
+  },
+  "ch3-p-single-12": {
+    "src": "figures/ch3-p-single-12.webp",
+    "caption": "图3-19",
+    "page": 87,
+    "w": 1353,
+    "h": 455
+  },
+  "ch3-p-single-101": {
+    "src": "figures/ch3-p-single-101.webp",
+    "caption": "图3-23",
+    "page": 95,
+    "w": 1400,
+    "h": 203
+  },
+  "ch3-w-judge-15": {
+    "src": "figures/ch3-w-judge-15.webp",
+    "caption": "图3-25",
+    "page": 105,
+    "w": 940,
+    "h": 253
+  },
+  "ch3-w-blank-9": {
+    "src": "figures/ch3-w-blank-9.webp",
+    "caption": "图3-27(a)(b)",
+    "page": 108,
+    "w": 1064,
+    "h": 152
+  },
+  "ch3-e-analysis-6": {
+    "src": "figures/ch3-e-analysis-6.webp",
+    "caption": "图3-28",
+    "page": 114,
+    "w": 1123,
+    "h": 838
+  },
+  "ch3-w-comprehensive-8": {
+    "src": "figures/ch3-w-comprehensive-8.webp",
+    "caption": "图3-32",
+    "page": 117,
+    "w": 1099,
+    "h": 502
+  },
+  "ch3-w-comprehensive-9": {
+    "src": "figures/ch3-w-comprehensive-9.webp",
+    "caption": "图3-35",
+    "page": 119,
+    "w": 1400,
+    "h": 550
+  },
+  "ch3-w-comprehensive-10": {
+    "src": "figures/ch3-w-comprehensive-10.webp",
+    "caption": "图3-36",
+    "page": 120,
+    "w": 1244,
+    "h": 803
+  },
+  "ch3-w-comprehensive-11": {
+    "src": "figures/ch3-w-comprehensive-11.webp",
+    "caption": "图3-37",
+    "page": 120,
+    "w": 684,
+    "h": 548
+  },
+  "ch3-w-comprehensive-12": {
+    "src": "figures/ch3-w-comprehensive-12.webp",
+    "caption": "图3-38",
+    "page": 121,
+    "w": 1348,
+    "h": 710
+  },
+  "ch3-w-comprehensive-13": {
+    "src": "figures/ch3-w-comprehensive-13.webp",
+    "caption": "图3-40",
+    "page": 121,
+    "w": 1400,
+    "h": 407
+  },
+  "ch3-e-comprehensive-9": {
+    "src": "figures/ch3-e-comprehensive-9.webp",
+    "caption": "图3-33",
+    "page": 118,
+    "w": 1211,
+    "h": 433
+  },
+  "ch3-e-comprehensive-13": {
+    "src": "figures/ch3-e-comprehensive-13.webp",
+    "caption": "图3-34",
+    "page": 119,
+    "w": 1159,
+    "h": 521
+  },
+  "ch3-e-comprehensive-14": {
+    "src": "figures/ch3-e-comprehensive-14.webp",
+    "caption": "图3-4",
+    "page": 122,
+    "w": 1249,
+    "h": 622
+  },
+  "ch3-e-comprehensive-15": {
+    "src": "figures/ch3-e-comprehensive-15.webp",
+    "caption": "图3-42",
+    "page": 122,
+    "w": 1015,
+    "h": 479
+  },
+  "ch3-p-comprehensive-10": {
+    "src": "figures/ch3-p-comprehensive-10.webp",
+    "caption": "图3-44",
+    "page": 123,
+    "w": 1087,
+    "h": 744
+  },
+  "ch3-p-comprehensive-11": {
+    "src": "figures/ch3-p-comprehensive-11.webp",
+    "caption": "图3-45",
+    "page": 124,
+    "w": 745,
+    "h": 580
+  },
+  "ch3-p-comprehensive-12": {
+    "src": "figures/ch3-p-comprehensive-12.webp",
+    "caption": "图3-46",
+    "page": 124,
+    "w": 1399,
+    "h": 646
+  },
+  "ch4-single-20": {
+    "src": "figures/ch4-single-20.webp",
+    "caption": "图4-2",
+    "page": 127,
+    "w": 805,
+    "h": 113
+  },
+  "ch4-single-56": {
+    "src": "figures/ch4-single-56.webp",
+    "caption": "图4-3",
+    "page": 130,
+    "w": 560,
+    "h": 346
+  },
+  "ch4-blank-31": {
+    "src": "figures/ch4-blank-31.webp",
+    "caption": "图4-4",
+    "page": 141,
+    "w": 1355,
+    "h": 499
+  },
+  "ch4-comprehensive-5": {
+    "src": "figures/ch4-comprehensive-5.webp",
+    "caption": "图4-5",
+    "page": 144,
+    "w": 750,
+    "h": 355
+  }
+}

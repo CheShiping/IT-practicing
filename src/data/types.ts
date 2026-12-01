@@ -15,6 +15,18 @@ export interface QuestionOption {
   text: string;
 }
 
+/** 从原书扫描页裁下来的配图 */
+export interface QuestionFigure {
+  /** 相对站点根目录的路径，如 figures/ch3-w-single-11.webp */
+  src: string;
+  /** 原书图注，如「图3-37」 */
+  caption: string;
+  /** 原书页码 */
+  page: number;
+  w: number;
+  h: number;
+}
+
 /** 章节下的软件板块（目前只有 Office 章有：Word / Excel / PowerPoint） */
 export interface Module {
   id: string;
@@ -38,6 +50,8 @@ export interface Question {
   answerText?: string;
   analysis: string;
   answerable?: boolean;
+  /** 题干依赖插图时才有 */
+  figure?: QuestionFigure;
   source: { book: string; page: number };
 }
 

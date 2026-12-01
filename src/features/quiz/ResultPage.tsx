@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Loader2, RotateCcw } from "lucide-react";
 import { Checker, PageContainer, SectionHead, TopBar } from "@/components/layout/AppShell";
 import { AnswerSheet, type SheetGroup } from "@/components/common/AnswerSheet";
+import { QuestionFigure } from "@/components/common/QuestionFigure";
 import { loadChapter } from "@/data/loader";
 import { KIND_LABEL, type Question } from "@/data/types";
 import { useAppStore } from "@/store/useAppStore";
@@ -222,6 +223,14 @@ export default function ResultPage() {
                       <p className="mt-1.5 text-[13.5px] leading-[1.8] font-medium text-ink">
                         {q.stem}
                       </p>
+                      {q.figure ? (
+                        <QuestionFigure
+                          figure={q.figure}
+                          alt={q.stem.slice(0, 24)}
+                          variant="compact"
+                          className="mt-2"
+                        />
+                      ) : null}
                       <p className="num mt-1.5 text-[11.5px] font-bold">
                         <span className="font-semibold text-ink-3">正确答案 </span>
                         <span className="text-green-ink">
