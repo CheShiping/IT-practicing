@@ -98,7 +98,8 @@
       "evidence": [
         "scripts/extract_figures.py 生成 37 张 WebP（约 1.3 MB），public/figures/index.json",
         "build/verify/09-figure.png、fig-mobile.png、fig-desktop.png",
-        "npm run check 21 步全 OK（含新用例「题干配图可加载且不溢出」）"
+        "npm run check 21 步全 OK（含新用例「题干配图可加载且不溢出」）",
+        "commit fed0b5c；CI run 46630794181 conclusion success；线上 ch3 27 题带图，WebP 返回 200"
       ]
     }
   ]

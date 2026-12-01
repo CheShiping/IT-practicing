@@ -223,3 +223,9 @@
 - `npm run check` 退出码 0，21 步全 OK；新增用例「题干配图可加载且不溢出」：断言 `img[src*=figures/]` 的 `naturalWidth > 200`，且 390px 下 `scrollWidth == clientWidth`。
 - 截图：`build/verify/09-figure.png`（手机）、`build/verify/fig-mobile.png` / `fig-desktop.png`。
 - 联系表：`build/figsheet.png`（37 张逐一看过，表头/边框/图注完整）。
+
+### 推送回执（2026-12-01 18:51）
+
+- 提交 `fed0b5c`（50 个文件，含 37 张 WebP）；仍走 GitHub Git Data API（github.com:443 被代理拦截），远程与本机同哈希。
+- CI：run `46630794181`，headSha `fed0b5c9cb4496c9b76228896de7e7a061e92df7`，conclusion **success**。
+- 线上校验：`data/chapters/ch3.json` 有 27 题带 `figure`；`figures/ch3-w-comprehensive-11.webp` 返回 200、`image/webp`、72 KB；该题题干已收敛为「引言 +（1）—（4）」。
