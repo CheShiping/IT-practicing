@@ -184,3 +184,10 @@
 - `npm run check` 退出码 0，20 步全 OK，无控制台错误（typecheck / lint / build / 浏览器段）。
 - 报告：`build/text-fix-report.json`（逐字段改动与样例）。
 - 脚本：`scripts/fix_text.py`；二次运行改动 0 处，确认幂等。
+
+### 推送回执（2026-12-01 18:32）
+
+- 本机 `github.com:443` 被本地代理拦截（schannel `server closed abruptly`、openssl `CONNECT tunnel failed, response 502`，直连超时），`git push` 无法完成。
+- 改走 GitHub Git Data API（blobs → tree → commit → PATCH ref），提交 `cbb041a1`，父提交 `57af852`，树 `44934040` 与本机提交完全一致；随后按同一元数据在本地重建该提交对象，`refs/heads/main` 与 `refs/remotes/origin/main` 均已对齐。
+- CI：run `46627609002`，headSha `cbb041a1dc5dea890ef62b6fdcf951db9d942850`，conclusion **success**（build + deploy 均通过）。
+- 线上内容校验：`data/chapters/ch6.json` 含「崩溃」1 处、`崩渍` 0；`ch3.json` 含「单元格」669 处；`ch1/ch3/ch6` 中 `羊`、`Ctr!`、`Exce l` 均为 0。

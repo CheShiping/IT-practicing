@@ -81,7 +81,8 @@
       "evidence": [
         "python scripts/fix_text.py：1513 个字段 / 2076 处改动；二次运行 0 处",
         "build/text-fix-report.json（逐字段改动、样例、12 项未处理）",
-        "npm run check 退出码 0，20 步全 OK，无控制台错误（2026-12-01）"
+        "npm run check 退出码 0，20 步全 OK，无控制台错误（2026-12-01）",
+        "commit cbb041a1；CI run 46627609002 conclusion success；线上 ch6 含「崩溃」、ch3 含「单元格」669 处，羊/Ctr!/Exce l 均为 0"
       ]
     }
   ]
