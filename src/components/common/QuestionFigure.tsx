@@ -59,11 +59,21 @@ export function QuestionFigure({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100%-1.5rem)] max-w-[980px] overflow-hidden rounded-[18px] p-2">
           <DialogTitle className="sr-only">{figure.caption}</DialogTitle>
-          <img
-            src={src}
-            alt={`${figure.caption}：${alt}`}
-            className="max-h-[82vh] w-full object-contain"
-          />
+          {/* 扫描图本身够宽（≥700px），按 760px 显示再横向拖动：
+              手机上一张密集流程图，缩到 318px 宽时图内小字看不清 */}
+          <div className="max-h-[80vh] overflow-auto overscroll-contain">
+            <img
+              src={src}
+              alt={`${figure.caption}：${alt}`}
+              width={figure.w}
+              height={figure.h}
+              className="h-auto w-full"
+              style={figure.w >= 700 ? { minWidth: 760 } : undefined}
+            />
+          </div>
+          <p className="px-1 pt-1.5 text-[10.5px] font-semibold text-ink-3">
+            左右拖动可看全图 · 图内小字已按原扫描分辨率显示
+          </p>
         </DialogContent>
       </Dialog>
     </>

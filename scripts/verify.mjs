@@ -600,6 +600,28 @@ await step("计算题背题卡给出答案与公式", async () => {
   await page.screenshot({ path: `${OUT}/16-calc-recite.png`, fullPage: true });
 });
 
+await step("原书图点开可放大到可读宽度", async () => {
+  await page.goto(`${BASE}/topics/t4/read`, { waitUntil: "networkidle" });
+  await page.locator('img[src*="t4-short-28"]').first().click();
+  await page.waitForTimeout(500);
+
+  const info = await page.evaluate(() => {
+    const img = document.querySelector('[role="dialog"] img');
+    if (!img) return null;
+    return {
+      cw: Math.round(img.getBoundingClientRect().width),
+      nw: img.naturalWidth,
+      canPan: img.parentElement.scrollWidth > img.parentElement.clientWidth,
+    };
+  });
+  if (!info) throw new Error("弹层里没有图");
+  if (info.cw < 700) throw new Error(`弹层图片只有 ${info.cw}px 宽，等于没放大`);
+  if (!info.canPan) throw new Error("宽图应可横向拖动");
+  await page.screenshot({ path: `${OUT}/17-figure-dialog.png` });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(200);
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });
