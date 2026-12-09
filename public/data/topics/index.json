@@ -1,0 +1,37 @@
+{
+  "dataVersion": "2026-12-09",
+  "topics": [
+    {
+      "id": "t4",
+      "title": "简答题专项",
+      "questionCount": 54,
+      "groupCount": 7,
+      "status": "ready",
+      "note": "已逐题对照原书扫描页校对"
+    },
+    {
+      "id": "t1",
+      "title": "设计题专项",
+      "questionCount": 25,
+      "groupCount": 8,
+      "status": "planned",
+      "note": "讲义体（例1–例25），题库扫描件待转录"
+    },
+    {
+      "id": "t3",
+      "title": "综合题专项",
+      "questionCount": 26,
+      "groupCount": 4,
+      "status": "planned",
+      "note": "Windows/Word/Excel/PPT 操作题，题干＋参考答案双段式"
+    },
+    {
+      "id": "t2",
+      "title": "计算题专项",
+      "questionCount": 50,
+      "groupCount": 14,
+      "status": "planned",
+      "note": "原书无答案，需本站补算并逐题验算后再上线"
+    }
+  ]
+}

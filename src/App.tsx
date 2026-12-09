@@ -13,6 +13,10 @@ import WrongBookPage from "@/features/wrongbook/WrongBookPage";
 import FavoritesPage, { NotesPage } from "@/features/favorites/FavoritesPage";
 import StatsPage from "@/features/stats/StatsPage";
 import ProfilePage from "@/features/profile/ProfilePage";
+import TopicsPage from "@/features/topics/TopicsPage";
+import TopicPage from "@/features/topics/TopicPage";
+import RecitePage from "@/features/topics/RecitePage";
+import ReadPage from "@/features/topics/ReadPage";
 import { useAppStore } from "@/store/useAppStore";
 import { loadLegacyMap } from "@/data/loader";
 
@@ -73,6 +77,10 @@ export function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/library" element={<LibraryPage />} />
+        <Route path="/topics" element={<TopicsPage />} />
+        <Route path="/topics/:id" element={<TopicPage />} />
+        <Route path="/topics/:id/recite" element={<RecitePage />} />
+        <Route path="/topics/:id/read" element={<ReadPage />} />
         <Route path="/quiz/:sessionId" element={<QuizPage />} />
         <Route path="/quiz/:sessionId/result" element={<ResultPage />} />
         <Route path="/wrong" element={<WrongBookPage />} />

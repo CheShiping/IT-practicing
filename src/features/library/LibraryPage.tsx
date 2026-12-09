@@ -8,6 +8,7 @@ import { useUnits } from "@/data/hooks";
 import { loadChapter } from "@/data/loader";
 import type { Unit } from "@/data/types";
 import { useAppStore } from "@/store/useAppStore";
+import { LibrarySegments } from "@/features/topics/Segments";
 
 const CN = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
 
@@ -110,7 +111,12 @@ export default function LibraryPage() {
         title="题库"
         kicker={mode === "quiz" ? "先作答，再判定" : "直接看答案与解析"}
         back
-        right={
+        right={<LibrarySegments active="chapter" />}
+      />
+
+      <PageContainer className="pt-4">
+        {/* 章节模式下的练习形式：刷题 / 背题 */}
+        <div className="mb-1 flex items-center justify-end">
           <div
             className="flex shrink-0 items-center overflow-hidden rounded-[10px] border border-shell-2"
             role="group"
@@ -137,10 +143,7 @@ export default function LibraryPage() {
               背题
             </button>
           </div>
-        }
-      />
-
-      <PageContainer className="pt-5">
+        </div>
         {error ? (
           <EmptyState title="题库加载失败" description={error} />
         ) : !units ? (

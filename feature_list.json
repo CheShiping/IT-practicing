@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-09",
   "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
@@ -100,6 +100,26 @@
         "build/verify/09-figure.png、fig-mobile.png、fig-desktop.png",
         "npm run check 21 步全 OK（含新用例「题干配图可加载且不溢出」）",
         "commit fed0b5c；CI run 46630794181 conclusion success；线上 ch3 27 题带图，WebP 返回 200"
+      ]
+    },
+    {
+      "id": "topics-recite",
+      "title": "专项背诵：简答题专项 54 题入库并可背可查",
+      "status": "done",
+      "acceptance": [
+        "题库页顶部分段「章节 / 专项」可切换；/topics 列出四册，简答册可进入，未上线三册显式标「待上线」且不预填题目",
+        "册内按原书七个知识板块分组，每组显示分值占比、题量、已背数与进度条",
+        "背题卡默认不显示答案（DOM 里没有要点与口诀），点「先在心里答一遍，再对答案」后才出现要点行、原书口诀与图表",
+        "点「记住了」进入下一题，顶部显示「已记住 1」，刷新后自评记录仍在",
+        "组末显示「共 N 题 · 记住 X · 要再看 Y」，可「再过一遍 / 回板块列表」；「要再看」队列单列入口",
+        "速览页 54 题齐全、390px 无横向溢出、7 张原书图表可加载，桌面双栏、打印单栏，页头有「打印」",
+        "图表为原书截图（非重排文本），图注标原书页码，点开看大图；原书编号跳号/缺口诀处在卡片内单独提示"
+      ],
+      "evidence": [
+        "npm run check 退出码 0，22 步全 OK（2026-12-09）",
+        "build/verify/10-topics.png / 11-topic-groups.png / 12-recite-card.png / 13-recite-progress.png / 14-read.png",
+        "public/data/topics/t4.json（54 题 7 组）、public/data/topics/index.json（四册状态）",
+        "public/figures/t4-short-{7,9,10,28,48,50,plan}.webp（原书截图，14–47 KB）"
       ]
     }
   ]

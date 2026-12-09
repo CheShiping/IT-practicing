@@ -22,6 +22,9 @@ const serverEntry = join(root, "dist", "server", "entry-server.js");
 const ROUTES = [
   { path: "/", title: "计基速刷 · 江西专升本计算机题库" },
   { path: "/library", title: "选择题库 · 计基速刷" },
+  { path: "/topics", title: "专项背诵 · 计基速刷" },
+  { path: "/topics/t4", title: "简答题专项 · 计基速刷" },
+  { path: "/topics/t4/read", title: "简答题专项速览 · 计基速刷" },
   { path: "/wrong", title: "错题本 · 计基速刷" },
   { path: "/notes", title: "我的笔记 · 计基速刷" },
   { path: "/favorites", title: "我的收藏 · 计基速刷" },

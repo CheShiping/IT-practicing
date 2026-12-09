@@ -1,4 +1,4 @@
-import type { Chapter, Manifest, Question, Unit } from "./types";
+import type { Chapter, Manifest, Question, Topic, TopicIndex, Unit } from "./types";
 
 const BASE = import.meta.env.BASE_URL || "/";
 const url = (p: string) => `${BASE.replace(/\/$/, "")}/data/${p}`;
@@ -17,6 +17,9 @@ async function getJSON<T>(path: string): Promise<T> {
 export const loadManifest = () => getJSON<Manifest>("manifest.json");
 export const loadUnits = () => getJSON<{ units: Unit[] }>("units.json").then((d) => d.units);
 export const loadChapter = (id: string) => getJSON<Chapter>(`chapters/${id}.json`);
+/** 专题册目录（已上线的 + 尚未上线的，后者 status=planned） */
+export const loadTopicIndex = () => getJSON<TopicIndex>("topics/index.json");
+export const loadTopic = (id: string) => getJSON<Topic>(`topics/${id}.json`);
 /** 旧题号 -> 新题号（Office 拆板块后题号重排，用于迁移本地记录） */
 export const loadLegacyMap = () => getJSON<Record<string, string>>("legacy.json");
 

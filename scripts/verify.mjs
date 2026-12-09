@@ -65,7 +65,8 @@ if (!browser) {
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 
 // 静态托管下 /quiz/:id 这类动态路由由 404.html 空壳兜底，404 状态码是预期行为，不算错误
-const isDynamicRouteFallback = (url) => /\/quiz\/[^/]+(\?.*)?$/.test(url);
+const isDynamicRouteFallback = (url) =>
+  /\/quiz\/[^/]+(\?.*)?$/.test(url) || /\/topics\/[^/]+\/recite(\?.*)?$/.test(url);
 page.on("requestfailed", (r) => {
   // 页面跳转会取消还在飞的请求（含 favicon），ERR_ABORTED 不是资源问题
   const why = r.failure()?.errorText ?? "";
@@ -486,6 +487,80 @@ await step("题干配图可加载且不溢出", async () => {
   );
   if (over > 0) throw new Error(`配图导致横向溢出 ${over}px`);
   await page.screenshot({ path: `${OUT}/09-figure.png`, fullPage: true });
+});
+
+await step("专题册目录可进入", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=专项背诵", { timeout: 15000 });
+  // 首页的「专项背诵」是小节标题，真正能点的是它下面那张卡，按 href 点更稳
+  await page.locator('a[href$="/topics"]').first().click();
+  await page.waitForSelector("text=待上线", { timeout: 15000 });
+
+  const body = await page.textContent("body");
+  for (const t of ["设计题专项", "计算题专项", "综合题专项"]) {
+    if (!body.includes(t)) throw new Error(`目录缺少 ${t}`);
+  }
+  if (!body.includes("待上线")) throw new Error("未上线册子应显式标「待上线」，不能空着");
+  await page.screenshot({ path: `${OUT}/10-topics.png`, fullPage: true });
+
+  await page.click("text=简答题专项");
+  await page.waitForSelector("text=计算机软硬件基础", { timeout: 15000 });
+  const groups = await page.locator('a[href*="/recite?g="]').count();
+  if (groups !== 7) throw new Error(`板块数应为 7，实际 ${groups}`);
+  await page.screenshot({ path: `${OUT}/11-topic-groups.png`, fullPage: true });
+});
+
+await step("背题卡默认不露答案", async () => {
+  await page.goto(`${BASE}/topics/t4/recite?g=t4-g1`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 1 题", { timeout: 15000 });
+
+  const before = await page.textContent("body");
+  if (before.includes("电竞选手")) throw new Error("未点开就出现了口诀，答案漏了");
+  if (before.includes("第一阶段：采用电子管")) throw new Error("未点开就出现了要点");
+
+  await page.click("text=先在心里答一遍，再对答案");
+  await page.waitForSelector("text=电竞选手", { timeout: 10000 });
+
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (over > 0) throw new Error(`背题卡横向溢出 ${over}px`);
+  await page.screenshot({ path: `${OUT}/12-recite-card.png`, fullPage: true });
+});
+
+await step("背题自评写入本地进度", async () => {
+  await page.click("text=记住了");
+  await page.waitForSelector("text=第 2 题", { timeout: 10000 });
+  const kicked = await page.textContent("body");
+  if (!kicked.includes("已记住 1")) {
+    throw new Error(`标记后应显示「已记住 1」：${kicked.slice(0, 160)}`);
+  }
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 1 题", { timeout: 15000 });
+  const after = await page.textContent("body");
+  if (!after.includes("已记住 1")) throw new Error("刷新后自评记录丢失");
+  await page.screenshot({ path: `${OUT}/13-recite-progress.png` });
+});
+
+await step("速览长页齐全且不溢出", async () => {
+  await page.goto(`${BASE}/topics/t4/read`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 54 题", { timeout: 10000 }).catch(() => {});
+  const arts = await page.locator("article").count();
+  if (arts !== 54) throw new Error(`速览页应有 54 题，实际 ${arts}`);
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (overflow > 0) throw new Error(`速览页横向溢出 ${overflow}px`);
+
+  const figs = await page.locator('img[src*="t4-short-"]').count();
+  if (figs !== 6) throw new Error(`速览页应有 6 张原书图，实际 ${figs}`);
+  const loaded = await page
+    .locator('img[src*="t4-short-7"]')
+    .evaluate((el) => el.complete && el.naturalWidth > 200);
+  if (!loaded) throw new Error("原书图未成功加载");
+  await page.screenshot({ path: `${OUT}/14-read.png`, fullPage: true });
 });
 
 await step("桌面端布局", async () => {

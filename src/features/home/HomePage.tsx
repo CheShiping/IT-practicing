@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronRight, NotebookPen, Star, XCircle } from "lucide-react";
+import { ArrowRight, ChevronRight, Layers, NotebookPen, Star, XCircle } from "lucide-react";
 import { Checker, PageContainer, SectionHead } from "@/components/layout/AppShell";
 import { CoverArt } from "@/components/common/Illustration";
 import { useHydrated, useManifest, useUnits } from "@/data/hooks";
@@ -181,6 +181,28 @@ export default function HomePage() {
               </span>
             </Link>
           </div>
+        </div>
+
+        {/* 专项背诵：按题型成册，与上面按知识点拆的七章并列 */}
+        <div className="mt-6">
+          <SectionHead right="1 册已上线">专项背诵</SectionHead>
+          <Link
+            to="/topics"
+            className="card flex items-center gap-3 p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)]"
+          >
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-yellow">
+              <Layers className="size-4 text-ink" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13.5px] font-extrabold text-ink">
+                简答题专项 · 54 题
+              </span>
+              <span className="mt-0.5 block text-[10.5px] text-ink-3">
+                七板块分组背诵 · 口诀置顶 · 图表原书截图
+              </span>
+            </span>
+            <ArrowRight className="size-4 shrink-0 text-azure" aria-hidden />
+          </Link>
         </div>
 
         {/* 我的 */}

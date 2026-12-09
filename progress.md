@@ -229,3 +229,39 @@
 - 提交 `fed0b5c`（50 个文件，含 37 张 WebP）；仍走 GitHub Git Data API（github.com:443 被代理拦截），远程与本机同哈希。
 - CI：run `46630794181`，headSha `fed0b5c9cb4496c9b76228896de7e7a061e92df7`，conclusion **success**。
 - 线上校验：`data/chapters/ch3.json` 有 27 题带 `figure`；`figures/ch3-w-comprehensive-11.webp` 返回 200、`image/webp`、72 KB；该题题干已收敛为「引言 +（1）—（4）」。
+
+## 2026-12-09 · 专项背诵（简答题专项试点）
+
+目标：把 `docx/题库/简答题专顶.pdf` 做成「按题型成册」的第二套目录，供整册背诵而不是判分刷题。四册（设计/计算/综合/简答）只放开第一册，其余显式标「待上线」。
+
+### 数据
+
+- 四份 PDF 全是**纯图片扫描件，无文本层**（`get_text()` 返回空串），因此走「渲染页面图 → 逐页目视转录 → 逐条对照原图核对」，不走 OCR 直出（Windows OCR 会把 `7B.8H` 读成 `7B8H`、`23.625` 读成 `23·625`）。
+- `public/data/topics/t4.json`：54 题，7 个板块（对应原书考纲表的七个模块与分值）；题干 `title`、引子 `intro`、要点行 `lines`（按原书 ①②③ 切行、一字不改）、`note`、`mn`（口诀/技巧二选一，照原书标注）、`figs`、`page`、`flags`。
+- `public/data/topics/index.json`：四册状态（简答 ready，其余 planned 并写明待办原因）。
+- 存疑 5 处写进 `flags` 在卡片内提示，不悄悄改：t4-4 口诀「石龟摸高」疑为「四规摸高」、t4-8 原书未标口诀字样、t4-18 题干说 5 种实列 7 条、t4-47 题干说 5 种实列 6 条、t4-54 编号由 ② 跳到 ④ 缺 ③。
+
+### 图表（截图保留，不重排）
+
+- `scripts/extract_topic_figures.py`：按「页码 + 纵向条带」裁图，条带内做墨迹包围盒收紧，输出 webp（quality 88、宽 ≤1200）。专项册无文本层，无法按图注定位，所以条带是人工给的。
+- 7 张：`t4-short-7`（五大部件结构）、`-9`（程序执行流程）、`-10`（指令执行过程）、`-28`（OSI 与 TCP/IP 对照，含三列表头）、`-48`（解释/编译过程）、`-50`（DBS 构成）、`-plan`（考纲分值表，册页头折叠展开）。14–47 KB，逐张目视确认无截断、无邻题文字。
+- 图的角色分 `role`：`stem` 先给（只有 t4-10「见下图」），`answer` 揭示答案后才给（t4-7/9/28/48/50 的图本身就是答案）。
+
+### 界面
+
+- 题库页顶部分段「章节 / 专项」（`src/features/topics/Segments.tsx`），刷题/背题开关下移到内容区，不与分段挤一行。
+- `/topics` 四册目录；`/topics/t4` 七个板块（占比、题量、已背数、进度）；`/topics/t4/recite?g=…` 背题卡（答案默认收起、要点行、口诀黄底徽标、两态自评、`←/→` 切题）；`/topics/t4/read` 整册速览（桌面双栏、打印单栏、页头打印按钮）。
+- 自评两态存 `useAppStore.recite`（known/review），只记状态不做间隔重复；「要再看」单列入口。
+- 首页加「专项背诵 · 简答题专项 54 题」入口卡。
+- 预渲染加 `/topics`、`/topics/t4`、`/topics/t4/read` 三条；`/topics/:id/recite` 走 404 空壳兜底，`scripts/verify.mjs` 的 `isDynamicRouteFallback` 已纳入。
+
+### 门禁
+
+- `npm run check` 退出码 0，22 步全 OK。新增 4 步：专题册目录可进入 / 背题卡默认不露答案 / 背题自评写入本地进度（含刷新后仍在）/ 速览长页齐全且不溢出（54 个 article、6 张图、`scrollWidth == clientWidth`）。
+- 截图：`build/verify/10-topics.png`、`11-topic-groups.png`、`12-recite-card.png`、`13-recite-progress.png`、`14-read.png`。
+- 过程中修的两次红：目录用例误点到首页小节标题（改按 `a[href$="/topics"]` 点）、recite 路由 404 被当资源错误（纳入动态路由兜底）。
+
+### 下一步
+
+- 等用户过目 390px 截图后推上线（`public/data/**` 允许自动推，但本次是新页面，按约定先给看）。
+- 之后再铺设计题 / 综合题 / 计算题；计算题 50 题原书无答案，需补算并逐题验算，答案要标「本站补算」。

@@ -37,6 +37,8 @@ interface AppState {
   wrongBook: Record<string, { count: number; lastAt: number; resolved: boolean }>;
   favorites: string[];
   notes: Record<string, { text: string; updatedAt: number }>;
+  /** 专题背题的两态自评：known 记住了 / review 再看一遍（只记状态，不做间隔重复调度） */
+  recite: Record<string, "known" | "review">;
   sessions: SessionState[];
   current: SessionState | null;
   /** 题库版本，确认后重置本地数据 */
@@ -52,6 +54,8 @@ interface AppState {
   amendAnswer: (qid: string) => void;
   toggleFavorite: (qid: string) => void;
   saveNote: (qid: string, text: string) => void;
+  /** 背题自评；传 null 表示清掉这条记录 */
+  markRecite: (qid: string, state: "known" | "review" | null) => void;
   removeNote: (qid: string) => void;
   startSession: (s: SessionState) => void;
   updateSession: (patch: Partial<SessionState>) => void;
@@ -88,6 +92,7 @@ export const useAppStore = create<AppState>()(
       wrongBook: {},
       favorites: [],
       notes: {},
+      recite: {},
       sessions: [],
       current: null,
       dataVersion: "",
@@ -163,6 +168,14 @@ export const useAppStore = create<AppState>()(
             : [...s.favorites, qid],
         })),
 
+      markRecite: (qid, state) =>
+        set((s) => {
+          const recite = { ...s.recite };
+          if (state) recite[qid] = state;
+          else delete recite[qid];
+          return { recite };
+        }),
+
       saveNote: (qid, text) =>
         set((s) => {
           const notes = { ...s.notes };
@@ -198,6 +211,7 @@ export const useAppStore = create<AppState>()(
           wrongBook: {},
           favorites: [],
           notes: {},
+          recite: {},
           sessions: [],
           current: null,
         }),
@@ -241,6 +255,7 @@ export const useAppStore = create<AppState>()(
         wrongBook: s.wrongBook,
         favorites: s.favorites,
         notes: s.notes,
+        recite: s.recite,
         sessions: s.sessions,
         current: s.current,
         dataVersion: s.dataVersion,

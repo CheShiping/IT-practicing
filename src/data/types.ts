@@ -98,6 +98,75 @@ export interface Manifest {
   chapters: { id: string; title: string; order: number; modules?: Module[] }[];
 }
 
+/**
+ * 专题（专项册）。与「章节」平行的第二套目录：章节按知识点成体系，
+ * 专题按题型成册（简答/计算/设计/综合），用于整册背诵而不是刷题判分。
+ */
+export interface TopicFigure extends QuestionFigure {
+  /**
+   * stem —— 题干配图，背诵时先给（如「根据下图…」）
+   * answer —— 图本身就是答案（如「请绘制…的结构」），揭示答案后才给
+   */
+  role: "stem" | "answer";
+}
+
+export interface TopicMnemonic {
+  /** 原书标注的是「口诀」还是「技巧」，照原书区分，不统一改名 */
+  k: "口诀" | "技巧";
+  t: string;
+}
+
+export interface TopicQuestion {
+  id: string;
+  no: number;
+  g: string;
+  page: number;
+  title: string;
+  /** 编号要点之前的引子（定义句、前提句），原书原文 */
+  intro?: string;
+  /** 要点行，保留原书编号（①②③ / 1. 2. / 优点：…），只切行不改字 */
+  lines: string[];
+  note?: string;
+  mn?: TopicMnemonic;
+  figs?: TopicFigure[];
+  /** 存疑/原书自身矛盾之处，界面上显式提示，不悄悄改 */
+  flags?: string[];
+}
+
+export interface TopicGroup {
+  id: string;
+  title: string;
+  weight?: string;
+  range?: string;
+  order: number;
+}
+
+export interface Topic {
+  id: string;
+  title: string;
+  subtitle: string;
+  source: string;
+  order: number;
+  pageCount: number;
+  planFigure?: QuestionFigure;
+  groups: TopicGroup[];
+  questions: TopicQuestion[];
+}
+
+export interface TopicMeta {
+  id: string;
+  title: string;
+  questionCount: number;
+  groupCount: number;
+  status: "ready" | "planned";
+  note?: string;
+}
+
+export interface TopicIndex {
+  dataVersion: string;
+  topics: TopicMeta[];
+}
+
 export const KIND_LABEL: Record<QuestionKind, string> = {
   single: "单选题",
   multi: "多选题",
