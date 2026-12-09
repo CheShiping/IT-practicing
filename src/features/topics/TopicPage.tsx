@@ -142,6 +142,21 @@ export default function TopicPage() {
               <Printer className="size-4 shrink-0 text-ink-3" aria-hidden />
             </Link>
 
+            {topic.summaryFigure ? (
+              <details className="card mb-3 p-0">
+                <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-[12.5px] font-bold text-ink-2">
+                  <span className="num rounded-[6px] bg-yellow px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
+                    总结
+                  </span>
+                  四种算法对照表（原书 p{topic.summaryFigure.page}）
+                  <ArrowRight className="ml-auto size-3.5 text-ink-3" aria-hidden />
+                </summary>
+                <div className="px-3.5 pb-3.5">
+                  <QuestionFigure figure={topic.summaryFigure} alt={topic.title} />
+                </div>
+              </details>
+            ) : null}
+
             <p className="num mt-6 border-t border-shell-2 pt-3 text-[10.5px] leading-5 text-ink-3">
               源自《{topic.title}》扫描件（{topic.pageCount} 页）· 每题标原书页码 · 图表为原书截图，点开可看大图
             </p>

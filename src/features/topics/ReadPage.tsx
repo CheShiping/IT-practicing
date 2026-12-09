@@ -11,12 +11,14 @@ const SUB = /^(优点|缺点|首先|其次|最后|如|各级|注)/;
 
 function Entry({ q }: { q: TopicQuestion }) {
   return (
-    <article className="card break-inside-avoid p-3.5 print:rounded-none print:border-b print:border-shell-2 print:shadow-none">
+    <article className="card min-w-0 break-inside-avoid break-words p-3.5 print:rounded-none print:border-b print:border-shell-2 print:shadow-none">
       <div className="flex items-baseline gap-2">
         <span className="num shrink-0 text-[11px] font-extrabold text-azure">
           {String(q.no).padStart(2, "0")}
         </span>
-        <h3 className="text-[14px] leading-[1.5] font-extrabold text-ink">{q.title}</h3>
+        <h3 className="min-w-0 text-[14px] leading-[1.5] font-extrabold break-words text-ink">
+          {q.title}
+        </h3>
       </div>
 
       {q.answer ? (
@@ -27,13 +29,23 @@ function Entry({ q }: { q: TopicQuestion }) {
               本站补算
             </span>
           ) : null}
-          <p className="num text-[14px] leading-6 font-extrabold text-ink">{q.answer}</p>
+          <p className="num text-[14px] leading-6 font-extrabold break-words text-ink">{q.answer}</p>
         </div>
+      ) : null}
+
+      {q.require?.length ? (
+        <ul className="mt-2 space-y-0.5 border-l-2 border-shell-2 pl-2">
+          {q.require.map((r) => (
+            <li key={r} className="text-[12px] leading-[1.7] break-words text-ink-2">
+              {r}
+            </li>
+          ))}
+        </ul>
       ) : null}
 
       {q.intro ? <p className="mt-2 text-[13px] leading-6 text-ink-2">{q.intro}</p> : null}
 
-      {q.lines.length ? (
+      {q.lines?.length ? (
         <ul className="mt-1.5 space-y-1">
           {q.lines.map((line, i) => (
             <li
@@ -170,6 +182,14 @@ export default function ReadPage() {
                     </li>
                   ))}
                 </ul>
+              ) : null}
+
+              {g.figs?.length ? (
+                <div className="mb-2.5 grid gap-2 md:grid-cols-2 print:block">
+                  {g.figs.map((f) => (
+                    <QuestionFigure key={f.src} figure={f} alt={g.title} />
+                  ))}
+                </div>
               ) : null}
 
               <div className="grid gap-2.5 md:grid-cols-2 print:block print:gap-0">

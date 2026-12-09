@@ -495,13 +495,14 @@ await step("专题册目录可进入", async () => {
   await page.waitForSelector("text=专项背诵", { timeout: 15000 });
   // 首页的「专项背诵」是小节标题，真正能点的是它下面那张卡，按 href 点更稳
   await page.locator('a[href$="/topics"]').first().click();
-  await page.waitForSelector("text=待上线", { timeout: 15000 });
+  // 等专题页自己的链接，别被首页卡片上的「已上线」骗过去
+  await page.waitForSelector('a[href$="/topics/t4"]', { timeout: 15000 });
 
   const body = await page.textContent("body");
-  for (const t of ["设计题专项", "计算题专项", "综合题专项"]) {
+  for (const t of ["简答题专项", "计算题专项", "设计题专项", "综合题专项"]) {
     if (!body.includes(t)) throw new Error(`目录缺少 ${t}`);
   }
-  if (!body.includes("待上线")) throw new Error("未上线册子应显式标「待上线」，不能空着");
+  if (!body.includes("已上线")) throw new Error("已上线册子缺少「已上线」标记");
   await page.screenshot({ path: `${OUT}/10-topics.png`, fullPage: true });
 
   await page.click("text=简答题专项");
@@ -620,6 +621,53 @@ await step("原书图点开可放大到可读宽度", async () => {
   await page.screenshot({ path: `${OUT}/17-figure-dialog.png` });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
+});
+
+await step("设计题册 25 例可按例背并出流程图", async () => {
+  await page.goto(`${BASE}/topics/t1`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=冒泡排序", { timeout: 15000 });
+  const groups = await page.locator('a[href*="/recite?g="]').count();
+  if (groups !== 11) throw new Error(`设计题册板块应为 11，实际 ${groups}`);
+
+  await page.goto(`${BASE}/topics/t1/recite?g=t1-g6`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 5 题", { timeout: 15000 });
+  const before = await page.textContent("body");
+  if (before.includes("sum = 15")) throw new Error("未点开就出现了答案");
+
+  await page.click("text=先在心里答一遍，再对答案");
+  await page.waitForSelector("text=sum = 15", { timeout: 10000 });
+  const img = page.locator('img[src*="t1-g6-1"]').first();
+  await img.waitFor({ timeout: 10000 });
+  // 图是 lazy 的，先滚到它再判加载
+  await img.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  if (!(await img.evaluate((el) => el.complete && el.naturalWidth > 200))) {
+    throw new Error("设计题例题流程图未加载");
+  }
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (over > 0) throw new Error(`设计题背题卡溢出 ${over}px`);
+  await page.screenshot({ path: `${OUT}/18-design-recite.png`, fullPage: true });
+});
+
+await step("综合题册 26 题带操作要求与参考答案", async () => {
+  await page.goto(`${BASE}/topics/t3`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=Excel 综合应用题", { timeout: 15000 });
+
+  await page.goto(`${BASE}/topics/t3/read`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=PowerPoint 综合应用题", { timeout: 15000 });
+  const arts = await page.locator("article").count();
+  if (arts !== 26) throw new Error(`综合题速览应有 26 题，实际 ${arts}`);
+  const body = await page.textContent("body");
+  if (!body.includes("操作要求")) throw new Error("缺少「操作要求」块");
+  if (!body.includes("VLOOKUP")) throw new Error("参考答案缺失");
+
+  const over = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (over > 0) throw new Error(`综合题速览横向溢出 ${over}px`);
+  await page.screenshot({ path: `${OUT}/19-t3-read.png`, fullPage: true });
 });
 
 await step("桌面端布局", async () => {

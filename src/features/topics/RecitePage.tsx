@@ -195,7 +195,7 @@ export default function RecitePage() {
         back={() => navigate(`/topics/${topic.id}`)}
       />
 
-      <PageContainer className="pt-4">
+      <PageContainer className="pt-4 pb-28">
         {/* 细进度条 */}
         <div className="mb-3 flex items-center gap-2">
           <span className="h-[4px] flex-1 overflow-hidden bg-shell-2">
@@ -213,9 +213,9 @@ export default function RecitePage() {
           <details className="card mb-2.5 p-0">
             <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[12px] font-bold text-ink-2">
               <span className="num rounded-[6px] bg-yellow px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
-                公式
+                {topic.methodLabel ?? "公式"}
               </span>
-              本组公式与方法
+              本组{topic.methodLabel ?? "公式"}与方法
               <span className="num ml-auto text-[10.5px] font-medium text-ink-3">先过一遍再算</span>
             </summary>
             <ul className="space-y-1 px-3.5 pb-3.5">
@@ -225,6 +225,13 @@ export default function RecitePage() {
                 </li>
               ))}
             </ul>
+            {group.figs?.length ? (
+              <div className="space-y-2 px-3.5 pb-3.5">
+                {group.figs.map((f) => (
+                  <QuestionFigure key={f.src} figure={f} alt={group.title} />
+                ))}
+              </div>
+            ) : null}
           </details>
         ) : null}
 
@@ -245,7 +252,7 @@ export default function RecitePage() {
             <span className="num ml-auto shrink-0 text-[10px] text-ink-3">原书 p{q.page}</span>
           </div>
 
-          <h2 className="mt-2.5 text-[17px] leading-[1.5] font-extrabold tracking-tight text-ink">
+          <h2 className="mt-2.5 text-[17px] leading-[1.5] font-extrabold tracking-tight break-words text-ink">
             {q.title}
           </h2>
 
@@ -263,6 +270,19 @@ export default function RecitePage() {
             </button>
           ) : (
             <div className="mt-4 border-t border-dashed border-shell-2 pt-3.5">
+              {q.require?.length ? (
+                <div className="mb-2.5 rounded-[10px] border border-shell-2 px-3 py-2">
+                  <p className="text-[10.5px] font-bold tracking-wide text-ink-3">操作要求</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {q.require.map((r) => (
+                      <li key={r} className="text-[12.5px] leading-[1.7] text-ink-2">
+                        {r}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
               {q.answer ? (
                 <div className="rounded-[10px] bg-shell px-3 py-2.5">
                   <div className="flex items-center gap-1.5">
@@ -273,13 +293,13 @@ export default function RecitePage() {
                       </span>
                     ) : null}
                   </div>
-                  <p className="num mt-1 text-[15.5px] leading-6 font-extrabold text-ink">
+                  <p className="num mt-1 text-[15.5px] leading-6 font-extrabold break-words text-ink">
                     {q.answer}
                   </p>
                 </div>
               ) : null}
 
-              {q.answer && q.lines.length ? (
+              {q.answer && q.lines?.length ? (
                 <p className="mt-2.5 text-[10.5px] font-bold tracking-wide text-ink-3">解题过程</p>
               ) : null}
 
@@ -287,7 +307,7 @@ export default function RecitePage() {
                 <p className="text-[14px] leading-7 text-ink-2">{q.intro}</p>
               ) : null}
 
-              {q.lines.length ? (
+              {q.lines?.length ? (
                 <ul className="mt-2 space-y-1.5">
                   {q.lines.map((line, i) => {
                     const sub = SUB.test(line);

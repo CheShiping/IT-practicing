@@ -2,12 +2,12 @@
   "dataVersion": "2026-12-09",
   "topics": [
     {
-      "id": "t4",
-      "title": "简答题专项",
-      "questionCount": 54,
-      "groupCount": 7,
+      "id": "t1",
+      "title": "设计题专项",
+      "questionCount": 25,
+      "groupCount": 8,
       "status": "ready",
-      "note": "已逐题对照原书扫描页校对"
+      "note": "讲义体：11 个小节、25 例，含 31 张原书流程图；原书未给答案的题已标注"
     },
     {
       "id": "t2",
@@ -18,20 +18,20 @@
       "note": "50 题答案全部为本站补算，已用脚本逐题重算校验"
     },
     {
-      "id": "t1",
-      "title": "设计题专项",
-      "questionCount": 25,
-      "groupCount": 8,
-      "status": "planned",
-      "note": "讲义体（例1–例25），题库扫描件待转录"
-    },
-    {
       "id": "t3",
       "title": "综合题专项",
       "questionCount": 26,
       "groupCount": 4,
-      "status": "planned",
-      "note": "Windows/Word/Excel/PPT 操作题，题干＋参考答案双段式"
+      "status": "ready",
+      "note": "题干＋参考答案双段式，4 个板块 26 题，含 25 张原书表格与操作截图"
+    },
+    {
+      "id": "t4",
+      "title": "简答题专项",
+      "questionCount": 54,
+      "groupCount": 7,
+      "status": "ready",
+      "note": "已逐题对照原书扫描页校对"
     }
   ]
 }

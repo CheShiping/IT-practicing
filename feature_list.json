@@ -155,6 +155,25 @@
         "npm run check 退出码 0，25 步全 OK（2026-12-09）",
         "build/verify/17-figure-dialog.png（弹层 760px 可拖动）、build/calc/qa-dialog.png"
       ]
+    },
+    {
+      "id": "topics-design-comprehensive",
+      "title": "设计题专项 25 例 + 综合题专项 26 题入库",
+      "status": "done",
+      "acceptance": [
+        "设计题册按 11 个小节分组，每组先给「要点」（实体/属性/联系、三种基本结构、各算法思想与关键语句），再给例题",
+        "设计题册 25 例均可在背题卡按例背：答案默认收起，点开后给答案/解题过程与原书流程图（31 张）",
+        "原书未给答案的例题显式标「原书未给答案」，本站补答的标「本站补答」，不冒充原书",
+        "综合题册按 Windows 6 / Word 9 / Excel 8 / PowerPoint 3 分为 4 组，每题「操作要求」与【参考答案】分开呈现",
+        "综合题册 25 张原书表格与操作截图保留为截图，图注标原书页码，点开可放大",
+        "四册目录（简答/计算/设计/综合，155 题）全部标「已上线」"
+      ],
+      "evidence": [
+        "npm run check 退出码 0，28 步全 OK（2026-12-09）",
+        "build/verify/18-design-recite.png（设计题背题卡含流程图）、19-t3-read.png（综合题速览）",
+        "public/data/topics/t1.json（11 组 25 例）、t3.json（4 组 26 题）",
+        "public/figures/t1-*.webp 31 张、t3-*.webp 25 张"
+      ]
     }
   ]
 }

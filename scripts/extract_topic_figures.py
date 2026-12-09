@@ -60,12 +60,18 @@ def main():
         arr = np.asarray(img.convert("L"))
         h, w = arr.shape
 
+        # 条带：优先用像素区间 px=[y0,y1]（自动检测出来的图形块），否则用比例
+        if item.get("px"):
+            pad = item.get("pad", 0)
+            y0px, y1px = item["px"][0] - pad, item["px"][1] + pad
+        else:
+            y0px, y1px = int(item["y0"] * h), int(item["y1"] * h)
         box = ink_bbox(
             arr,
-            int(item["x0"] * w),
-            int(item["x1"] * w),
-            int(item["y0"] * h),
-            int(item["y1"] * h),
+            int(item.get("x0", 0.05) * w),
+            int(item.get("x1", 0.97) * w),
+            y0px,
+            y1px,
         )
         if box is None:
             report.append({"name": item["name"], "error": "条带内无墨迹"})

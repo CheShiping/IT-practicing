@@ -130,6 +130,8 @@ export interface TopicQuestion {
   derived?: boolean;
   /** 编号要点之前的引子（定义句、前提句），原书原文 */
   intro?: string;
+  /** 综合应用题的操作要求（原书「操作要求」那几行） */
+  require?: string[];
   /** 要点行，保留原书编号（①②③ / 1. 2. / 优点：…），只切行不改字 */
   lines: string[];
   note?: string;
@@ -147,6 +149,8 @@ export interface TopicGroup {
   order: number;
   /** 本组的公式与规则（计算题册每组前面都有一页公式），背之前先过一遍 */
   method?: string[];
+  /** 本组的讲义配图（设计题册的符号表、三种基本结构等） */
+  figs?: TopicFigure[];
 }
 
 export interface Topic {
@@ -159,6 +163,10 @@ export interface Topic {
   planFigure?: QuestionFigure;
   /** 整册答案来源说明（计算题册：全部本站补算） */
   derivedNote?: string;
+  /** 要点块的叫法：计算题叫「公式」，讲义类叫「要点」 */
+  methodLabel?: string;
+  /** 整册总结图（设计题册最后一页的对照表） */
+  summaryFigure?: QuestionFigure;
   groups: TopicGroup[];
   questions: TopicQuestion[];
 }
