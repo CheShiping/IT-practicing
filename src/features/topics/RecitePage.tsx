@@ -209,6 +209,25 @@ export default function RecitePage() {
           </span>
         </div>
 
+        {group?.method?.length ? (
+          <details className="card mb-2.5 p-0">
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[12px] font-bold text-ink-2">
+              <span className="num rounded-[6px] bg-yellow px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
+                公式
+              </span>
+              本组公式与方法
+              <span className="num ml-auto text-[10.5px] font-medium text-ink-3">先过一遍再算</span>
+            </summary>
+            <ul className="space-y-1 px-3.5 pb-3.5">
+              {group.method.map((m) => (
+                <li key={m} className="text-[12.5px] leading-[1.7] text-ink-2">
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
         <article className="card p-4">
           <div className="flex items-center gap-2">
             <span className="num flex h-6 items-center rounded-[6px] bg-ink px-1.5 text-[10.5px] font-extrabold text-white">
@@ -244,6 +263,26 @@ export default function RecitePage() {
             </button>
           ) : (
             <div className="mt-4 border-t border-dashed border-shell-2 pt-3.5">
+              {q.answer ? (
+                <div className="rounded-[10px] bg-shell px-3 py-2.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10.5px] font-bold tracking-wide text-ink-3">答 案</span>
+                    {q.derived ? (
+                      <span className="num rounded-[4px] bg-[#fff8e6] px-1 py-0.5 text-[9.5px] font-bold text-[#8a5b00]">
+                        本站补算
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="num mt-1 text-[15.5px] leading-6 font-extrabold text-ink">
+                    {q.answer}
+                  </p>
+                </div>
+              ) : null}
+
+              {q.answer && q.lines.length ? (
+                <p className="mt-2.5 text-[10.5px] font-bold tracking-wide text-ink-3">解题过程</p>
+              ) : null}
+
               {q.intro ? (
                 <p className="text-[14px] leading-7 text-ink-2">{q.intro}</p>
               ) : null}

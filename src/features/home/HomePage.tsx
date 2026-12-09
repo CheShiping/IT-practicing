@@ -185,7 +185,7 @@ export default function HomePage() {
 
         {/* 专项背诵：按题型成册，与上面按知识点拆的七章并列 */}
         <div className="mt-6">
-          <SectionHead right="1 册已上线">专项背诵</SectionHead>
+          <SectionHead right="2 册已上线">专项背诵</SectionHead>
           <Link
             to="/topics"
             className="card flex items-center gap-3 p-3.5 transition-shadow hover:shadow-[var(--shadow-lift)]"
@@ -195,10 +195,10 @@ export default function HomePage() {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13.5px] font-extrabold text-ink">
-                简答题专项 · 54 题
+                简答 54 题 + 计算 50 题
               </span>
               <span className="mt-0.5 block text-[10.5px] text-ink-3">
-                七板块分组背诵 · 口诀置顶 · 图表原书截图
+                分组背诵 · 口诀置顶 · 图表原书截图 · 补算答案有标注
               </span>
             </span>
             <ArrowRight className="size-4 shrink-0 text-azure" aria-hidden />

@@ -122,6 +122,12 @@ export interface TopicQuestion {
   g: string;
   page: number;
   title: string;
+  /**
+   * 结论型答案（计算题用）。简答/设计题没有这个字段——它们的答案就是 lines。
+   * derived=true 表示原书没给答案、由本站补算，界面上必须显式标注。
+   */
+  answer?: string;
+  derived?: boolean;
   /** 编号要点之前的引子（定义句、前提句），原书原文 */
   intro?: string;
   /** 要点行，保留原书编号（①②③ / 1. 2. / 优点：…），只切行不改字 */
@@ -139,6 +145,8 @@ export interface TopicGroup {
   weight?: string;
   range?: string;
   order: number;
+  /** 本组的公式与规则（计算题册每组前面都有一页公式），背之前先过一遍 */
+  method?: string[];
 }
 
 export interface Topic {
@@ -149,6 +157,8 @@ export interface Topic {
   order: number;
   pageCount: number;
   planFigure?: QuestionFigure;
+  /** 整册答案来源说明（计算题册：全部本站补算） */
+  derivedNote?: string;
   groups: TopicGroup[];
   questions: TopicQuestion[];
 }

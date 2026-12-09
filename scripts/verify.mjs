@@ -563,6 +563,43 @@ await step("速览长页齐全且不溢出", async () => {
   await page.screenshot({ path: `${OUT}/14-read.png`, fullPage: true });
 });
 
+await step("计算题专项答案标本站补算", async () => {
+  await page.goto(`${BASE}/topics/t2/read`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=进制转换", { timeout: 15000 });
+
+  const arts = await page.locator("article").count();
+  if (arts !== 50) throw new Error(`计算题速览应有 50 题，实际 ${arts}`);
+
+  const body = await page.textContent("body");
+  if (!body.includes("本站补算")) throw new Error("补算答案未标注「本站补算」");
+  if (!body.includes("180,000") && !body.includes("300 倍")) {
+    throw new Error("压缩比一题答案缺失");
+  }
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (overflow > 0) throw new Error(`计算题速览横向溢出 ${overflow}px`);
+  await page.screenshot({ path: `${OUT}/15-calc-read.png`, fullPage: true });
+});
+
+await step("计算题背题卡给出答案与公式", async () => {
+  await page.goto(`${BASE}/topics/t2/recite?g=t2-g1`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 1 题", { timeout: 15000 });
+
+  const before = await page.textContent("body");
+  // 「按位权展开」在本组公式里就有，别用它判答案；用本题算式里的独有片段
+  if (before.includes("16 + 8 + 2")) throw new Error("未点开就出现了答案");
+
+  await page.click("text=先在心里答一遍，再对答案");
+  await page.waitForSelector("text=16 + 8 + 2", { timeout: 10000 });
+  const after = await page.textContent("body");
+  if (!after.includes("26")) throw new Error("答案 26 未显示");
+  if (!after.includes("本站补算")) throw new Error("答案未标「本站补算」");
+  if (!after.includes("本组公式与方法")) throw new Error("缺少本组公式入口");
+  await page.screenshot({ path: `${OUT}/16-calc-recite.png`, fullPage: true });
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });

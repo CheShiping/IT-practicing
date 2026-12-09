@@ -121,6 +121,25 @@
         "public/data/topics/t4.json（54 题 7 组）、public/data/topics/index.json（四册状态）",
         "public/figures/t4-short-{7,9,10,28,48,50,plan}.webp（原书截图，14–47 KB）"
       ]
+    },
+    {
+      "id": "topics-calc-derived",
+      "title": "计算题专项 50 题：答案本站补算并逐题验算",
+      "status": "done",
+      "acceptance": [
+        "原书 50 道练习均无答案，本站按题型公式补算，答案旁固定显示「本站补算」标签，册页与速览页顶部有整册声明",
+        "每组先给「本组公式与方法」折叠块（进制/补码/容量/子网等公式），背之前可展开对照",
+        "背题卡默认不含答案与解题过程，点「先在心里答一遍，再对答案」后出现答案块与解题过程",
+        "scripts/verify_calc_answers.py 用独立实现重算 50 题，与 JSON 答案逐条比对全通过",
+        "14 个专题的分组、题量与目录一致（进制15/运算6/单位2/内存5/补码2/状态2/范围4/ASCII3/汉字4/声音1/图像1/视频2/Word1/网络2）",
+        "速览页 50 题按 14 组分段显示，390px 无横向溢出，桌面双栏、打印单栏"
+      ],
+      "evidence": [
+        "python scripts/verify_calc_answers.py → 50 题补算答案全部通过重算校验",
+        "npm run check 退出码 0，24 步全 OK（2026-12-09）",
+        "build/verify/15-calc-read.png / 16-calc-recite.png",
+        "public/data/topics/t2.json（50 题 14 组 + 每组公式）、public/figures/t2-calc-plan.webp"
+      ]
     }
   ]
 }

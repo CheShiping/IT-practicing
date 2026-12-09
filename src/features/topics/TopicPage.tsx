@@ -1,5 +1,13 @@
 import { Link, useParams } from "react-router-dom";
-import { ArrowRight, BookOpenCheck, Eye, Loader2, Printer, RotateCcw } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpenCheck,
+  Eye,
+  Loader2,
+  Printer,
+  RotateCcw,
+  TriangleAlert,
+} from "lucide-react";
 import { PageContainer, TopBar } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/common/Primitives";
 import { QuestionFigure } from "@/components/common/QuestionFigure";
@@ -37,6 +45,13 @@ export default function TopicPage() {
           </div>
         ) : (
           <>
+            {topic.derivedNote ? (
+              <p className="mb-3 flex items-start gap-1.5 rounded-[10px] bg-[#fff8e6] px-3 py-2 text-[11px] leading-5 text-[#8a5b00]">
+                <TriangleAlert className="mt-[2px] size-3 shrink-0" aria-hidden />
+                <span>{topic.derivedNote}</span>
+              </p>
+            ) : null}
+
             {/* 原书考纲表：为什么这七组、各占多少分 */}
             {topic.planFigure ? (
               <details className="card mb-3 p-0">
