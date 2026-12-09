@@ -87,7 +87,7 @@ export default function TopicsPage() {
         <p className="num mt-6 flex items-start gap-1.5 border-t border-shell-2 pt-3 text-[10.5px] leading-5 text-ink-3">
           <Layers className="mt-[3px] size-3 shrink-0" aria-hidden />
           <span>
-            四册均来自 docx/题库 的原书扫描件；未上线的册子只标状态、不预填题目。已上线册子每题可溯源到原书页码，
+            四册均来自 docx/题库 的原书扫描件；以后新增的册子若未转录完，只标状态、不预填题目。已上线册子每题可溯源到原书页码，
             原书自身编号跳号或缺口诀的地方会单独标注，不代你补。
           </span>
         </p>
