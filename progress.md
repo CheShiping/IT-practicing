@@ -340,3 +340,12 @@
 
 - 四册全部上线（简答 54 / 计算 50 / 设计 25 / 综合 26 = 155 题），目录四项均标「已上线」。
 - 仍未推送，等用户过目后一起推。
+
+### 推送与线上校验（2026-12-09 20:35）
+
+- 推送：`git push origin main` → `f4cb497..82190d8`，四个提交（9869018 / 8742dc3 / c2178db / 82190d8）一次性上线。首次 push 被网络拦断（SIGTERM），重试带 `GIT_TERMINAL_PROMPT=0` 与 `http.postBuffer` 后成功。
+- CI 回执：`gh run list --limit 1` → run `48302756670`，headSha `82190d8636827a44e6284b82d97a39dfba8b935a`，conclusion **success**（12:33:52Z）。
+- 线上数据：`data/topics/index.json` 四册均为 ready（t1 25 / t2 50 / t3 26 / t4 54，合计 155）；四份 JSON 均 200，字节数 25–36KB。
+- 线上图片：抽查 `t1-g6-1`（402×719，22KB）、`t1-g5-fig`（58KB）、`t2-calc-plan`（41KB）、`t3-g3-3-1`（39KB）、`t3-g4-3`（79KB）、`t4-short-10`（36KB），全部 200 + image/webp。
+- 线上真机流程（`build/live-probe.mjs`，390px 访问 https://cheshiping.github.io/IT-practicing/）：目录 4 张卡片；设计题册 11 组；例题流程图 402×719 正常加载；综合题速览 26 题；计算题卡显示答案与「本站补算」；无 pageerror、无 4xx（`/topics/:id/recite` 的 404 是 404.html 空壳兜底，与 `/quiz/:id` 同机制，属预期）。
+- 截图：`build/verify/20-online-topics.png`、`21-online-design.png`。
