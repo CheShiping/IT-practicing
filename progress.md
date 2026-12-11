@@ -372,3 +372,11 @@
   - 专项分类 → `/library`（题库）
 - 用例：「专题页逐级退出：题目→册页→专项分类」断言三次返回的 pathname，并且再按浏览器后退不会回到 `/recite`。门禁 32 步全绿。
 - 插曲复现：脚本插用例时又一次插成了两份（打印里同名 step 出现两遍），已按「第二个同名 step 到 桌面端布局 之间整段删除」处理，并核对 32 个 step 名唯一。
+
+### 推送回执与线上校验（2026-12-11 22:10）
+
+- `git push` 两次都被代理拦断（schannel: server closed abruptly / CONNECT tunnel 502），改用 **GitHub Git Data API** 推：按 `base_tree` 建 blob→tree→commit，PATCH `refs/heads/main`。
+- 远端 head：`5535b66`（run `48798285134`，conclusion **success**）。本机同一份改动是 `b11f501`——内容与 tree 完全相同（`39e4e55`），只是 commit 元数据不同，所以哈希不同；GitHub 的 ref 指向 `5535b66`。
+  - 代价：本机分支和远端分支从此「同内容不同哈希」，下次 push 会提示分叉；若代理恢复，用 `git push --force-with-lease` 对齐即可，否则继续走 API（脚本 `build/push-via-api.py`）。
+- 线上实测（390px 访问 https://cheshiping.github.io/IT-practicing/topics/t4/recite?g=t4-g1）：返回一次 → `/topics/t4`，再返回 → `/topics`，再返回 → `/library`；随后按浏览器后退，**没有**回到 `/recite`。
+- 截图：`build/verify/25-online-back.png`。
