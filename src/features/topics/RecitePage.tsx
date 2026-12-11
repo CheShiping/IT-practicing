@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, Loader2, RotateCcw, Sparkles, TriangleAlert } from "lucide-react";
 import { PageContainer, TopBar } from "@/components/layout/AppShell";
@@ -26,6 +26,9 @@ export default function RecitePage() {
   const [idx, setIdx] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [done, setDone] = useState(false);
+  /** 切题方向，用来选左滑还是右滑入场；0 表示首帧不动画 */
+  const [slideDir, setSlideDir] = useState(0);
+  const swipeStart = useRef<{ x: number; y: number; id: number } | null>(null);
 
   useEffect(() => {
     if (!topic) return;
@@ -51,11 +54,31 @@ export default function RecitePage() {
 
   const go = useCallback(
     (delta: number) => {
-      setIdx((i) => Math.min(list.length - 1, Math.max(0, i + delta)));
+      const next = Math.min(list.length - 1, Math.max(0, idx + delta));
+      if (next === idx) return;
+      setSlideDir(delta);
+      setIdx(next);
       setRevealed(false);
     },
-    [list.length],
+    [idx, list.length],
   );
+
+  /** 触屏左右滑切题：只认 touch/pen，鼠标拖拽仍交给浏览器选字与滚动 */
+  function onSwipeStart(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "mouse" || !e.isPrimary) return;
+    swipeStart.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  }
+
+  function onSwipeEnd(e: React.PointerEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    // 横向要够远，且明显大于纵向位移，才不抢页面上下滚动
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    go(dx < 0 ? 1 : -1);
+  }
 
   const judge = useCallback(
     (state: "known" | "review") => {
@@ -66,6 +89,7 @@ export default function RecitePage() {
         window.scrollTo({ top: 0 });
       } else {
         setIdx(idx + 1);
+        setSlideDir(1);
         setRevealed(false);
         window.scrollTo({ top: 0 });
       }
@@ -188,7 +212,7 @@ export default function RecitePage() {
   const mine = recite[q.id];
 
   return (
-    <div className="min-h-dvh">
+    <div className="min-h-dvh overflow-x-clip">
       <TopBar
         title={title}
         kicker={`${idx + 1} / ${list.length} · 已记住 ${knownCount}`}
@@ -235,6 +259,16 @@ export default function RecitePage() {
           </details>
         ) : null}
 
+        {/* 整卡作为滑动单元：切题只做水平滑入，底部判定条不跟着动 */}
+        <div
+          key={`${q.id}-${idx}`}
+          data-recite-slide
+          onPointerDown={onSwipeStart}
+          onPointerUp={onSwipeEnd}
+          className={`touch-pan-y ${
+            slideDir > 0 ? "slide-in-right" : slideDir < 0 ? "slide-in-left" : ""
+          }`}
+        >
         <article className="card p-4">
           <div className="flex items-center gap-2">
             <span className="num flex h-6 items-center rounded-[6px] bg-ink px-1.5 text-[10.5px] font-extrabold text-white">
@@ -356,6 +390,7 @@ export default function RecitePage() {
             </div>
           )}
         </article>
+        </div>
 
         {/* 判定：两个按钮常驻底部，手机单手够得到 */}
         <div className="sticky bottom-0 mt-3 bg-shell/0 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-[2px]">
@@ -385,7 +420,7 @@ export default function RecitePage() {
             >
               <ArrowLeft className="size-3.5" aria-hidden /> 上一题
             </button>
-            <span className="num text-[10px] text-ink-3/70">桌面端可用 ← → 键切题</span>
+            <span className="num text-[10px] text-ink-3/70">左右滑动切题 · 桌面端可用 ← →</span>
             <button
               type="button"
               onClick={() => go(1)}

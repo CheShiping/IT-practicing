@@ -349,3 +349,14 @@
 - 线上图片：抽查 `t1-g6-1`（402×719，22KB）、`t1-g5-fig`（58KB）、`t2-calc-plan`（41KB）、`t3-g3-3-1`（39KB）、`t3-g4-3`（79KB）、`t4-short-10`（36KB），全部 200 + image/webp。
 - 线上真机流程（`build/live-probe.mjs`，390px 访问 https://cheshiping.github.io/IT-practicing/）：目录 4 张卡片；设计题册 11 组；例题流程图 402×719 正常加载；综合题速览 26 题；计算题卡显示答案与「本站补算」；无 pageerror、无 4xx（`/topics/:id/recite` 的 404 是 404.html 空壳兜底，与 `/quiz/:id` 同机制，属预期）。
 - 截图：`build/verify/20-online-topics.png`、`21-online-design.png`。
+
+## 2026-12-11 · 背题卡触屏左右滑动切题
+
+用户要求：移动端也要能滑。答题页早就有（`data-quiz-slide` + pointer 手势），背题卡当时只做了按钮和键盘。
+
+- `RecitePage` 加 `slideDir` 与 `swipeStart` ref，整张题卡包成 `data-recite-slide` 滑动单元（key 带题号，切题时重放动画）。
+- 手势复用答题页口径：只认 touch/pen（鼠标拖拽仍交给浏览器选字）、横向位移 ≥56px 且大于纵向 1.4 倍才切，避免抢页面滚动。
+- 动画只用 `slide-in-left/right` 纯位移；根容器加 `overflow-x-clip`；实测切题时 `opacity` 保持 1、`scrollWidth==clientWidth`。
+- 底部提示文案改为「左右滑动切题 · 桌面端可用 ← →」。
+- 用例：新增「背题卡左右滑动切题（触屏）」，覆盖左滑/右滑/纵向不切/不淡出/不溢出。门禁 29 步全绿。
+- 插曲：用例块被重复插入一次（输出里同名 step 出现两遍），脚本按第二个 `await step("背题卡左右滑动切题` 到 `桌面端布局` 之间整段删掉。

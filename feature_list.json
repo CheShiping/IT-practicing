@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-11",
   "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
@@ -173,6 +173,23 @@
         "build/verify/18-design-recite.png（设计题背题卡含流程图）、19-t3-read.png（综合题速览）",
         "public/data/topics/t1.json（11 组 25 例）、t3.json（4 组 26 题）",
         "public/figures/t1-*.webp 31 张、t3-*.webp 25 张"
+      ]
+    },
+    {
+      "id": "topics-recite-swipe",
+      "title": "专题背题卡支持触屏左右滑动切题",
+      "status": "done",
+      "acceptance": [
+        "390px 下在背题卡上左滑切到下一题、右滑回到上一题，顶部「第 n 题」与进度条同步变化",
+        "切题只做水平位移动画（opacity 保持 1），不淡出、不出现空白闪烁",
+        "纵向滑动仍是页面滚动，不会误切题",
+        "滑动后页面无横向溢出（scrollWidth == clientWidth）",
+        "鼠标拖拽不触发切题（只认 touch/pen，保留桌面端选字与 ← → 键）"
+      ],
+      "evidence": [
+        "npm run check 退出码 0，29 步全 OK（2026-12-11）",
+        "build/verify/22-recite-swipe.png",
+        "src/features/topics/RecitePage.tsx：data-recite-slide 单元 + pointer 手势，阈值 56px 且横向位移 > 纵向 1.4 倍"
       ]
     }
   ]

@@ -670,6 +670,76 @@ await step("综合题册 26 题带操作要求与参考答案", async () => {
   await page.screenshot({ path: `${OUT}/19-t3-read.png`, fullPage: true });
 });
 
+await step("背题卡左右滑动切题（触屏）", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/topics/t4/recite?g=t4-g1`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 1 题", { timeout: 15000 });
+
+  const swipe = async (fromX, toX) => {
+    await page.evaluate(
+      ({ a, b }) => {
+        const el = document.querySelector("[data-recite-slide]");
+        const mk = (type, x) =>
+          new PointerEvent(type, {
+            pointerType: "touch",
+            bubbles: true,
+            clientX: x,
+            clientY: 240,
+            pointerId: 21,
+            isPrimary: true,
+          });
+        el.dispatchEvent(mk("pointerdown", a));
+        el.dispatchEvent(mk("pointerup", b));
+      },
+      { a: fromX, b: toX },
+    );
+    await page.waitForTimeout(260);
+  };
+
+  // 左滑 → 下一题
+  await swipe(330, 60);
+  let t = await page.textContent("body");
+  if (!t.includes("第 2 题")) throw new Error("左滑未切到第 2 题");
+
+  // 右滑 → 上一题
+  await swipe(60, 330);
+  t = await page.textContent("body");
+  if (!t.includes("第 1 题")) throw new Error("右滑未回到第 1 题");
+
+  // 纵向滑动不该切题
+  await page.evaluate(() => {
+    const el = document.querySelector("[data-recite-slide]");
+    const mk = (type, x, y) =>
+      new PointerEvent(type, {
+        pointerType: "touch",
+        bubbles: true,
+        clientX: x,
+        clientY: y,
+        pointerId: 22,
+        isPrimary: true,
+      });
+    el.dispatchEvent(mk("pointerdown", 200, 200));
+    el.dispatchEvent(mk("pointerup", 190, 420));
+  });
+  await page.waitForTimeout(200);
+  t = await page.textContent("body");
+  if (!t.includes("第 1 题")) throw new Error("纵向滑动误切了题");
+
+  const box = await page.evaluate(() => {
+    const node = document.querySelector("[data-recite-slide]");
+    return {
+      opacity: node ? getComputedStyle(node).opacity : null,
+      sw: document.documentElement.scrollWidth,
+      cw: document.documentElement.clientWidth,
+    };
+  });
+  if (box.opacity !== null && Number(box.opacity) < 0.99) {
+    throw new Error(`切题时内容不应淡出，实际 opacity ${box.opacity}`);
+  }
+  if (box.sw > box.cw) throw new Error(`滑动后横向溢出 ${box.sw - box.cw}px`);
+  await page.screenshot({ path: `${OUT}/22-recite-swipe.png` });
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });
