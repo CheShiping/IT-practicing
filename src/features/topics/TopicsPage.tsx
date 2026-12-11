@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Layers, Loader2 } from "lucide-react";
 import { PageContainer, TopBar } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/common/Primitives";
@@ -10,6 +10,7 @@ import { LibrarySegments } from "./Segments";
  * 未上线的显式标「待上线」，不用占位题充数。
  */
 export default function TopicsPage() {
+  const navigate = useNavigate();
   const { index, error } = useTopicIndex();
   const ready = index?.topics.filter((t) => t.status === "ready") ?? [];
   const total = ready.reduce((a, t) => a + t.questionCount, 0);
@@ -19,7 +20,7 @@ export default function TopicsPage() {
       <TopBar
         title="专项背诵"
         kicker={index ? `已上线 ${ready.length} 册 · ${total} 题` : "按题型成册，整册背"}
-        back
+        back={() => navigate("/library", { replace: true })}
         right={<LibrarySegments active="topic" />}
       />
 

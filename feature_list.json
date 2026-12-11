@@ -191,6 +191,22 @@
         "build/verify/22-recite-swipe.png",
         "src/features/topics/RecitePage.tsx：data-recite-slide 单元 + pointer 手势，阈值 56px 且横向位移 > 纵向 1.4 倍"
       ]
+    },
+    {
+      "id": "topics-back-chain",
+      "title": "专题三层逐级返回：题目→册页→专项分类→题库",
+      "status": "done",
+      "acceptance": [
+        "背题卡点返回直接落回该册页，不再先退回「上一题」或前一屏",
+        "册页点返回直接到专项分类 /topics；专项分类点返回直接到题库 /library",
+        "三层返回都用 replace 吃掉当前历史条目，按浏览器后退也不会又掉回题目页",
+        "速览页返回落到所属册页"
+      ],
+      "evidence": [
+        "npm run check 退出码 0，32 步全 OK（2026-12-11）",
+        "build/verify/24-back-chain.png",
+        "src/features/topics/*：各页 back 改为显式 navigate(target,{replace:true})"
+      ]
     }
   ]
 }

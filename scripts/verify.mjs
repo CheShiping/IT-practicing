@@ -740,6 +740,34 @@ await step("背题卡左右滑动切题（触屏）", async () => {
   await page.screenshot({ path: `${OUT}/22-recite-swipe.png` });
 });
 
+await step("专题页逐级退出：题目→册页→专项分类", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/topics/t4/recite?g=t4-g1`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=第 1 题", { timeout: 15000 });
+
+  const path = () => new URL(page.url()).pathname;
+  const back = async () => {
+    await page.getByRole("button", { name: "返回" }).click();
+    await page.waitForTimeout(350);
+  };
+
+  await back();
+  if (!path().endsWith("/topics/t4")) throw new Error(`题目返回应到册页，实际 ${path()}`);
+  await page.waitForSelector("text=计算机软硬件基础", { timeout: 10000 });
+
+  await back();
+  if (!path().endsWith("/topics")) throw new Error(`册页返回应到专项分类，实际 ${path()}`);
+
+  await back();
+  if (!path().endsWith("/library")) throw new Error(`专项分类返回应到题库，实际 ${path()}`);
+
+  // 再按浏览器后退，不应该又掉回题目里
+  await page.goBack();
+  await page.waitForTimeout(400);
+  if (/\/recite/.test(path())) throw new Error(`浏览器后退又回到了题目页 ${path()}`);
+  await page.screenshot({ path: `${OUT}/24-back-chain.png` });
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });

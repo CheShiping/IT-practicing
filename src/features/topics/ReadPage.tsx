@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { Loader2, Printer, Sparkles, TriangleAlert } from "lucide-react";
 import { PageContainer, TopBar } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/common/Primitives";
@@ -96,12 +96,14 @@ function Entry({ q }: { q: TopicQuestion }) {
 
 export default function ReadPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { topic, error } = useTopic(id);
+  const goTopic = () => navigate(id ? `/topics/${id}` : "/topics", { replace: true });
 
   if (error) {
     return (
       <div className="min-h-dvh">
-        <TopBar title="速览" back />
+        <TopBar title="速览" back={goTopic} />
         <PageContainer className="pt-6">
           <EmptyState title="加载失败" description={error} />
         </PageContainer>
@@ -112,7 +114,7 @@ export default function ReadPage() {
   if (!topic) {
     return (
       <div className="min-h-dvh">
-        <TopBar title="速览" back />
+        <TopBar title="速览" back={goTopic} />
         <PageContainer className="pt-6">
           <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-ink-3">
             <Loader2 className="size-4 animate-spin" aria-hidden /> 加载中…
@@ -128,7 +130,7 @@ export default function ReadPage() {
         <TopBar
           title={`${topic.title} · 速览`}
           kicker={`${topic.questions.length} 题 · ${topic.groups.length} 个板块 · 可搜索可打印`}
-          back
+          back={goTopic}
           right={
             <button
               type="button"

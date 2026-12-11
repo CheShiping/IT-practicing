@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowRight,
   BookOpenCheck,
@@ -18,6 +18,7 @@ import { useHydrated } from "@/data/hooks";
 /** 一册专项：按册内板块分组推进，每组单独进度；另给整册速览入口 */
 export default function TopicPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { topic, error } = useTopic(id);
   const recite = useAppStore((s) => s.recite);
   const hydrated = useHydrated();
@@ -33,7 +34,7 @@ export default function TopicPage() {
       <TopBar
         title={topic?.title ?? "专项背诵"}
         kicker={topic ? `${total} 题 · ${topic.groups.length} 个板块 · 已背 ${known}` : undefined}
-        back
+        back={() => navigate("/topics", { replace: true })}
       />
 
       <PageContainer className="pt-5">

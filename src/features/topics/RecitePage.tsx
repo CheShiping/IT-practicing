@@ -19,6 +19,10 @@ export default function RecitePage() {
   const g = params.get("g");
   const { topic, error } = useTopic(id);
 
+  /** 返回一律回到册页，且用 replace 吃掉当前这一层：
+      否则从题目退出去会先回到上一个题/上一屏，得连点好几次才出得来 */
+  const goTopic = () => navigate(id ? `/topics/${id}` : "/topics", { replace: true });
+
   const recite = useAppStore((s) => s.recite);
   const markRecite = useAppStore((s) => s.markRecite);
 
@@ -116,7 +120,7 @@ export default function RecitePage() {
   if (error) {
     return (
       <div className="min-h-dvh">
-        <TopBar title="背题" back />
+        <TopBar title="背题" back={goTopic} />
         <PageContainer className="pt-6">
           <EmptyState title="加载失败" description={error} />
         </PageContainer>
@@ -127,7 +131,7 @@ export default function RecitePage() {
   if (!topic) {
     return (
       <div className="min-h-dvh">
-        <TopBar title="背题" back />
+        <TopBar title="背题" back={goTopic} />
         <PageContainer className="pt-6">
           <div className="flex items-center justify-center gap-2 py-16 text-[13px] text-ink-3">
             <Loader2 className="size-4 animate-spin" aria-hidden /> 加载中…
@@ -140,7 +144,7 @@ export default function RecitePage() {
   if (!list.length) {
     return (
       <div className="min-h-dvh">
-        <TopBar title={title} back />
+        <TopBar title={title} back={goTopic} />
         <PageContainer className="pt-6">
           <EmptyState
             title="这一组没有待背的题"
@@ -163,7 +167,7 @@ export default function RecitePage() {
   if (done) {
     return (
       <div className="min-h-dvh">
-        <TopBar title={title} back={() => navigate(`/topics/${topic.id}`)} />
+        <TopBar title={title} back={goTopic} />
         <PageContainer className="pt-6">
           <div className="card p-5 text-center">
             <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-green-tint">
@@ -196,7 +200,7 @@ export default function RecitePage() {
               <Button
                 variant="ghost"
                 className="h-10 w-full rounded-[12px] text-[12.5px] font-bold text-ink-3"
-                onClick={() => navigate(`/topics/${topic.id}`)}
+                onClick={goTopic}
               >
                 回板块列表
               </Button>
@@ -216,7 +220,7 @@ export default function RecitePage() {
       <TopBar
         title={title}
         kicker={`${idx + 1} / ${list.length} · 已记住 ${knownCount}`}
-        back={() => navigate(`/topics/${topic.id}`)}
+        back={goTopic}
       />
 
       <PageContainer className="pt-4 pb-28">
