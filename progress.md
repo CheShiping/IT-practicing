@@ -406,17 +406,26 @@
 - `npm run check` 退出码 0，33 步全 OK，无控制台错误（2026-12-12）。
 - 新增用例「800题大专题：14章、按题型开练、插图可加载」，断言 14 章、进第 3 章单选显示 1/59、390px 无溢出、题量 1062、配图 200 + image。
 - 截图：`build/verify/26-sichuan-chapters.png`、`27-sichuan-quiz.png`。
-- 未推送：等用户过目后按规则推送并取 CI 回执。
+
+### 提交、推送与线上校验（2026-12-12 20:06）
+
+- 提交 `cb36214`（本地）；`git push` 被代理拦断（schannel missing close_notify / CONNECT tunnel 502），改用 GitHub Git Data API 推（`build/push-sichuan-api.py`，以远端 head 的 tree 为 base，188 个 blob）。远端新 commit `04c2b96fc3196e743fde316ec837d3382e2dd9d5`；本机与远端仍是同 tree 不同哈希的老问题。
+- CI 回执：run `48972229037`，headSha `04c2b96`，conclusion **success**（`gh run watch --exit-status` 退出码 0）。
+- 线上内容（Node fetch，`cache: no-store`）：
+  - `data/sichuan/report.json` 200 → total 1062 / figs 161 / noAnswer 22
+  - `data/sichuan/units.json` 200 → 68 个题型小节
+  - `data/chapters/sc3.json` 200、`/sichuan/` 200（预渲染页已上线）
+  - `figures/sc-2004.webp`、`figures/sc-1080.webp` 均 200 + image/webp
 
 ---
 
 ## 当前状态
 
-最后更新：2026-12-12 19:35
+最后更新：2026-12-12 20:10
 
-当前目标：四川 800 题大专题已入库（1062 题 / 14 章 / 161 张插图），本地门禁全绿，等待用户过目后推送上线。
+当前目标：四川 800 题大专题已上线——1062 题 / 14 章 / 161 张插图，CI success，线上数据与图片均已校验。主站当前无进行中的功能。
 
-下一步建议：先抽查几道带图题与无答案题的解析是否对得上原书；确认后提交并推送，取 CI 回执、验线上数据与图片。
+下一步建议：用户若发现某题解析或配图与原书对不上，按题 id（如 `sc3-p1-002`）定位 `public/data/chapters/sc*.json` 逐条修；如需新增题源，先敲定分类口径再动生产代码。
 
 ## 复现命令
 

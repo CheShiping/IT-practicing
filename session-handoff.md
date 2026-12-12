@@ -8,7 +8,7 @@
 
 ## 阻塞点
 
-无。注意工作区里 `AGENTS.md`、`eslint.config.js`、`init.ps1`、`init.sh` 是更早会话留下的未提交改动，本会话未动。
+无。已推送上线：远端 commit `04c2b96`，CI run `48972229037` success，线上数据与图片均 200。注意工作区里 `AGENTS.md`、`eslint.config.js`、`init.ps1`、`init.sh` 是更早会话留下的未提交改动，本会话未动。
 
 ## 改动文件
 
@@ -18,9 +18,8 @@
 
 ## 下一步
 
-1. 抽查几道带图题（如 sc3-p1-002、sc14-p1-008）与无答案题（sc14-p3-072..088）是否对得上原书。
-2. 提交（`feat: 四川800题大专题入库，14章1062题含插图`），推送后取 `gh run list --limit 1 --json headSha,conclusion` 回执。
-3. 线上校验 `/data/sichuan/{units,report}.json`、`/data/chapters/sc3.json`、一张 `figures/sc-*.webp` 返回 200。
+1. 用户若反馈某题解析或配图对不上原书，按题 id 定位 `public/data/chapters/sc*.json` 逐条修。
+2. 工作区干净重启即可；无待推内容。
 
 ## 复现命令
 
