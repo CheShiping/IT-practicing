@@ -1,11 +1,13 @@
 {
-  "updatedAt": "2026-12-11",
-  "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
+  "updatedAt": "2026-12-12",
+  "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。name 是功能标题，description 是一句话说明，dependencies 列出依赖的功能 id。acceptance 必须是可观察行为，evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
       "id": "qno-consistency",
-      "title": "题号在题面 / 答题卡 / 结果页同一套",
+      "name": "题号在题面 / 答题卡 / 结果页同一套",
+      "description": "题号在题面、答题卡、结果页三处保持同一套，避免刷题时对不上位置。",
       "status": "done",
+      "dependencies": [],
       "acceptance": [
         "练习第 182 题（本章多选第一题）时，题面徽标、顶部「第 182 / N 题」、答题卡当前格三处都显示 182，题面另标「原书第 1 题」",
         "带 ?q= 进入后点上一题 / 下一题，题号随之变化，不被旧参数拽回",
@@ -19,8 +21,12 @@
     },
     {
       "id": "quiz-all-types",
-      "title": "全部题型可练（填空与主观题）",
+      "name": "全部题型可练（填空与主观题）",
+      "description": "题库里的全部题型都能练习，包括需要自己作答的填空与主观题。",
       "status": "done",
+      "dependencies": [
+        "qno-consistency"
+      ],
       "acceptance": [
         "填空题输入答案后能按归一化规则判分并显示正误",
         "主观题可揭示参考答案后自评，且不计入客观题得分"
@@ -32,8 +38,10 @@
     },
     {
       "id": "harness-gate",
-      "title": "一条命令门禁 + 推送回执",
+      "name": "一条命令门禁 + 推送回执",
+      "description": "用一条 npm run check 命令做唯一门禁，并要求推送后取回 CI 回执。",
       "status": "done",
+      "dependencies": [],
       "acceptance": [
         "npm run check 一条命令跑完 typecheck / lint / build / 浏览器主流程",
         "浏览器段能自动起停 4180 类 Pages 服务器，不依赖手动开终端",
@@ -48,8 +56,13 @@
     },
     {
       "id": "quiz-swipe-luminous-green",
-      "title": "答题页左右滑切题 + 正确选项透亮绿",
+      "name": "答题页左右滑切题 + 正确选项透亮绿",
+      "description": "答题页支持触屏左右滑切题，正确态用低饱和薄荷绿配深色字。",
       "status": "done",
+      "dependencies": [
+        "quiz-all-types",
+        "harness-gate"
+      ],
       "acceptance": [
         "390px 练习页在题目区左滑切到下一题、右滑回到上一题，顶部与题面题号同步变化",
         "切题时整题水平滑入，题面卡不再有上浮出现动效（animation-name 不是 rise-in）",
@@ -69,8 +82,10 @@
     },
     {
       "id": "bank-text-repair",
-      "title": "题库文本乱码与字形错乱修复",
+      "name": "题库文本乱码与字形错乱修复",
+      "description": "修复题库 JSON 里的乱码与字形错乱，保证数据层可信。",
       "status": "done",
+      "dependencies": [],
       "acceptance": [
         "7 个章节 JSON 全量扫描 U+FFFD、控制符、零宽、NBSP、GBK 误解码、双重编码，编码类缺陷为 0",
         "字形混淆按规则表修复：单元格/单击/菜单、文档、页眉、按钮、崩溃、成本、硒鼓、Ctrl、Excel 等，改动可逐条在报告里查到",
@@ -87,8 +102,12 @@
     },
     {
       "id": "bank-figure-images",
-      "title": "题干依赖的插图直接内嵌",
+      "name": "题干依赖的插图直接内嵌",
+      "description": "题干依赖的插图从原书裁出并内嵌，不再只有 OCR 噪声文字。",
       "status": "done",
+      "dependencies": [
+        "bank-text-repair"
+      ],
       "acceptance": [
         "题干带图号的题在原书对应页裁出插图，挂在题干下方，不再只有 OCR 噪声文字",
         "图注统一为「图X-Y」，图片带 2 倍尺寸信息，加载不抖动",
@@ -104,8 +123,13 @@
     },
     {
       "id": "topics-recite",
-      "title": "专项背诵：简答题专项 54 题入库并可背可查",
+      "name": "专项背诵：简答题专项 54 题入库并可背可查",
+      "description": "把四册专项做成可背可查的专题册：分组背题、口诀置顶、原书图表。",
       "status": "done",
+      "dependencies": [
+        "harness-gate",
+        "bank-figure-images"
+      ],
       "acceptance": [
         "题库页顶部分段「章节 / 专项」可切换；/topics 列出四册，简答册可进入，未上线三册显式标「待上线」且不预填题目",
         "册内按原书七个知识板块分组，每组显示分值占比、题量、已背数与进度条",
@@ -124,8 +148,12 @@
     },
     {
       "id": "topics-calc-derived",
-      "title": "计算题专项 50 题：答案本站补算并逐题验算",
+      "name": "计算题专项 50 题：答案本站补算并逐题验算",
+      "description": "计算题专项 50 题入库，答案由本站补算并用独立脚本逐题验算。",
       "status": "done",
+      "dependencies": [
+        "topics-recite"
+      ],
       "acceptance": [
         "原书 50 道练习均无答案，本站按题型公式补算，答案旁固定显示「本站补算」标签，册页与速览页顶部有整册声明",
         "每组先给「本组公式与方法」折叠块（进制/补码/容量/子网等公式），背之前可展开对照",
@@ -143,8 +171,12 @@
     },
     {
       "id": "topic-figures-zoom",
-      "title": "专题原书图在界面上真实显示，点开可放大到可读",
+      "name": "专题原书图在界面上真实显示，点开可放大到可读",
+      "description": "原书扫描图在界面上真实显示，点开能放大到图内小字可读。",
       "status": "done",
+      "dependencies": [
+        "topics-recite"
+      ],
       "acceptance": [
         "简答册 6 张图 + 计算册考纲表在 390px 下全部加载（naturalWidth>200），按比例显示不拉伸",
         "点开大图后图片以 760px 宽显示并可横向拖动，图内小字可读；页面本身不产生横向溢出",
@@ -158,8 +190,13 @@
     },
     {
       "id": "topics-design-comprehensive",
-      "title": "设计题专项 25 例 + 综合题专项 26 题入库",
+      "name": "设计题专项 25 例 + 综合题专项 26 题入库",
+      "description": "设计题专项 25 例与综合题专项 26 题入库，含原书流程图与操作截图。",
       "status": "done",
+      "dependencies": [
+        "topics-recite",
+        "topic-figures-zoom"
+      ],
       "acceptance": [
         "设计题册按 11 个小节分组，每组先给「要点」（实体/属性/联系、三种基本结构、各算法思想与关键语句），再给例题",
         "设计题册 25 例均可在背题卡按例背：答案默认收起，点开后给答案/解题过程与原书流程图（31 张）",
@@ -177,8 +214,13 @@
     },
     {
       "id": "topics-recite-swipe",
-      "title": "专题背题卡支持触屏左右滑动切题",
+      "name": "专题背题卡支持触屏左右滑动切题",
+      "description": "专题背题卡支持触屏左右滑动切题，与答题页同一套手势口径。",
       "status": "done",
+      "dependencies": [
+        "topics-recite",
+        "quiz-swipe-luminous-green"
+      ],
       "acceptance": [
         "390px 下在背题卡上左滑切到下一题、右滑回到上一题，顶部「第 n 题」与进度条同步变化",
         "切题只做水平位移动画（opacity 保持 1），不淡出、不出现空白闪烁",
@@ -194,8 +236,12 @@
     },
     {
       "id": "topics-back-chain",
-      "title": "专题三层逐级返回：题目→册页→专项分类→题库",
+      "name": "专题三层逐级返回：题目→册页→专项分类→题库",
+      "description": "专题页返回改为逐级退出：题目→册页→专项分类→题库，不再原路返回。",
       "status": "done",
+      "dependencies": [
+        "topics-recite"
+      ],
       "acceptance": [
         "背题卡点返回直接落回该册页，不再先退回「上一题」或前一屏",
         "册页点返回直接到专项分类 /topics；专项分类点返回直接到题库 /library",
@@ -206,6 +252,31 @@
         "npm run check 退出码 0，32 步全 OK（2026-12-11）",
         "build/verify/24-back-chain.png",
         "src/features/topics/*：各页 back 改为显式 navigate(target,{replace:true})"
+      ]
+    },
+    {
+      "id": "sichuan-800-bank",
+      "name": "四川800题大专题：1060题按14章入库，插图保留",
+      "description": "把《四川800题-答案+解析》转成在线题库，题库页新增第三个分段「800题」，按原书14章分小专题，客观判分、主观背答案，题干插图按原书裁出。",
+      "status": "done",
+      "dependencies": [
+        "harness-gate",
+        "quiz-all-types",
+        "bank-figure-images"
+      ],
+      "acceptance": [
+        "题库页顶部分段出现「章节 / 专项 / 800题」，点「800题」进入 /sichuan 且该项为选中态",
+        "/sichuan 列出原书 14 章小专题，每章可按题型小节开始练习，题量与章节报告一致",
+        "进入第3章单选练习显示「第 1 / 59 题」，390px 无横向溢出，作答走现有判分流程",
+        "148 道带图题的插图为原书扫描裁出的 WebP，fetch 返回 200 且 content-type 为 image；水印图不入题库",
+        "题库共 1062 题（客观 949 + 简答 25 + 应用 88），每条题目 id 唯一且带原书页码",
+        "原书未给答案的 22 题在 flags 里显式标注「原书未给答案」，不代答"
+      ],
+      "evidence": [
+        "python scripts/extract_sichuan.py → 1062 题 / 14 章 JSON / 161 张 WebP / 22 道无答案标注",
+        "npm run check 退出码 0，33 步全 OK，无控制台错误（2026-12-12）",
+        "build/verify/26-sichuan-chapters.png / 27-sichuan-quiz.png",
+        "public/data/sichuan/report.json、public/data/sichuan/units.json（68 个题型小节）"
       ]
     }
   ]

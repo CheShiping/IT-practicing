@@ -16,6 +16,9 @@ async function getJSON<T>(path: string): Promise<T> {
 
 export const loadManifest = () => getJSON<Manifest>("manifest.json");
 export const loadUnits = () => getJSON<{ units: Unit[] }>("units.json").then((d) => d.units);
+/** 四川 800 题：14 章的题型小节，chapterId 为 sc1..sc14 */
+export const loadSichuanUnits = () =>
+  getJSON<{ units: Unit[] }>("sichuan/units.json").then((d) => d.units);
 export const loadChapter = (id: string) => getJSON<Chapter>(`chapters/${id}.json`);
 /** 专题册目录（已上线的 + 尚未上线的，后者 status=planned） */
 export const loadTopicIndex = () => getJSON<TopicIndex>("topics/index.json");

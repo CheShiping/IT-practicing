@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { loadChapter, loadManifest, loadTopic, loadTopicIndex, loadUnits } from "./loader";
+import {
+  loadChapter,
+  loadManifest,
+  loadSichuanUnits,
+  loadTopic,
+  loadTopicIndex,
+  loadUnits,
+} from "./loader";
 import type { Chapter, Manifest, Topic, TopicIndex, Unit } from "./types";
 
 /** 是否已完成水合：本地存储数据只在客户端水合后渲染，避免 SSR 不一致 */
@@ -30,6 +37,21 @@ export function useUnits() {
   useEffect(() => {
     let alive = true;
     loadUnits()
+      .then((d) => alive && setUnits(d))
+      .catch((e) => alive && setError(String(e)));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return { units, error };
+}
+
+export function useSichuanUnits() {
+  const [units, setUnits] = useState<Unit[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadSichuanUnits()
       .then((d) => alive && setUnits(d))
       .catch((e) => alive && setError(String(e)));
     return () => {

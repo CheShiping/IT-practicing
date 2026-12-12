@@ -14,6 +14,7 @@ import FavoritesPage, { NotesPage } from "@/features/favorites/FavoritesPage";
 import StatsPage from "@/features/stats/StatsPage";
 import ProfilePage from "@/features/profile/ProfilePage";
 import TopicsPage from "@/features/topics/TopicsPage";
+import SichuanPage from "@/features/sichuan/SichuanPage";
 import TopicPage from "@/features/topics/TopicPage";
 import RecitePage from "@/features/topics/RecitePage";
 import ReadPage from "@/features/topics/ReadPage";
@@ -78,6 +79,7 @@ export function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/library" element={<LibraryPage />} />
         <Route path="/topics" element={<TopicsPage />} />
+        <Route path="/sichuan" element={<SichuanPage />} />
         <Route path="/topics/:id" element={<TopicPage />} />
         <Route path="/topics/:id/recite" element={<RecitePage />} />
         <Route path="/topics/:id/read" element={<ReadPage />} />

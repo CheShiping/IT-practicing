@@ -1,0 +1,684 @@
+{
+  "units": [
+    {
+      "id": "sc1-single",
+      "chapterId": "sc1",
+      "chapterTitle": "计算机概述",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 22,
+      "gradableCount": 22
+    },
+    {
+      "id": "sc1-judge",
+      "chapterId": "sc1",
+      "chapterTitle": "计算机概述",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 6,
+      "gradableCount": 6
+    },
+    {
+      "id": "sc1-blank",
+      "chapterId": "sc1",
+      "chapterTitle": "计算机概述",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 13,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc2-single",
+      "chapterId": "sc2",
+      "chapterTitle": "信息表示与编码",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 23,
+      "gradableCount": 23
+    },
+    {
+      "id": "sc2-multi",
+      "chapterId": "sc2",
+      "chapterTitle": "信息表示与编码",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 1,
+      "gradableCount": 1
+    },
+    {
+      "id": "sc2-judge",
+      "chapterId": "sc2",
+      "chapterTitle": "信息表示与编码",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 8,
+      "gradableCount": 8
+    },
+    {
+      "id": "sc2-blank",
+      "chapterId": "sc2",
+      "chapterTitle": "信息表示与编码",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 21,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc2-comprehensive",
+      "chapterId": "sc2",
+      "chapterTitle": "信息表示与编码",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 1,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc3-single",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 59,
+      "gradableCount": 59
+    },
+    {
+      "id": "sc3-multi",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 1,
+      "gradableCount": 1
+    },
+    {
+      "id": "sc3-judge",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 18,
+      "gradableCount": 18
+    },
+    {
+      "id": "sc3-blank",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 29,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc3-short",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 5,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc3-comprehensive",
+      "chapterId": "sc3",
+      "chapterTitle": "计算机系统组成",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 5,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc4-single",
+      "chapterId": "sc4",
+      "chapterTitle": "操作系统",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 31,
+      "gradableCount": 31
+    },
+    {
+      "id": "sc4-judge",
+      "chapterId": "sc4",
+      "chapterTitle": "操作系统",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 16,
+      "gradableCount": 16
+    },
+    {
+      "id": "sc4-blank",
+      "chapterId": "sc4",
+      "chapterTitle": "操作系统",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 20,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc4-short",
+      "chapterId": "sc4",
+      "chapterTitle": "操作系统",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 6,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc4-comprehensive",
+      "chapterId": "sc4",
+      "chapterTitle": "操作系统",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 8,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc5-single",
+      "chapterId": "sc5",
+      "chapterTitle": "计算机网络",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 81,
+      "gradableCount": 81
+    },
+    {
+      "id": "sc5-judge",
+      "chapterId": "sc5",
+      "chapterTitle": "计算机网络",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 18,
+      "gradableCount": 18
+    },
+    {
+      "id": "sc5-blank",
+      "chapterId": "sc5",
+      "chapterTitle": "计算机网络",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 40,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc5-short",
+      "chapterId": "sc5",
+      "chapterTitle": "计算机网络",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 3,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc5-comprehensive",
+      "chapterId": "sc5",
+      "chapterTitle": "计算机网络",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 15,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc6-single",
+      "chapterId": "sc6",
+      "chapterTitle": "网页设计",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 7,
+      "gradableCount": 7
+    },
+    {
+      "id": "sc6-comprehensive",
+      "chapterId": "sc6",
+      "chapterTitle": "网页设计",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 1,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc7-single",
+      "chapterId": "sc7",
+      "chapterTitle": "信息安全",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 10,
+      "gradableCount": 10
+    },
+    {
+      "id": "sc7-multi",
+      "chapterId": "sc7",
+      "chapterTitle": "信息安全",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 1,
+      "gradableCount": 1
+    },
+    {
+      "id": "sc7-judge",
+      "chapterId": "sc7",
+      "chapterTitle": "信息安全",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 9,
+      "gradableCount": 9
+    },
+    {
+      "id": "sc7-blank",
+      "chapterId": "sc7",
+      "chapterTitle": "信息安全",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 3,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc8-single",
+      "chapterId": "sc8",
+      "chapterTitle": "多媒体技术",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 41,
+      "gradableCount": 41
+    },
+    {
+      "id": "sc8-judge",
+      "chapterId": "sc8",
+      "chapterTitle": "多媒体技术",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 12,
+      "gradableCount": 12
+    },
+    {
+      "id": "sc8-blank",
+      "chapterId": "sc8",
+      "chapterTitle": "多媒体技术",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 12,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc8-short",
+      "chapterId": "sc8",
+      "chapterTitle": "多媒体技术",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 1,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc8-comprehensive",
+      "chapterId": "sc8",
+      "chapterTitle": "多媒体技术",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 4,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc9-single",
+      "chapterId": "sc9",
+      "chapterTitle": "计算机新技术",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 38,
+      "gradableCount": 38
+    },
+    {
+      "id": "sc9-multi",
+      "chapterId": "sc9",
+      "chapterTitle": "计算机新技术",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 2,
+      "gradableCount": 2
+    },
+    {
+      "id": "sc9-judge",
+      "chapterId": "sc9",
+      "chapterTitle": "计算机新技术",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 9,
+      "gradableCount": 9
+    },
+    {
+      "id": "sc9-blank",
+      "chapterId": "sc9",
+      "chapterTitle": "计算机新技术",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 9,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc9-comprehensive",
+      "chapterId": "sc9",
+      "chapterTitle": "计算机新技术",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 3,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc10-single",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 54,
+      "gradableCount": 54
+    },
+    {
+      "id": "sc10-multi",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 1,
+      "gradableCount": 1
+    },
+    {
+      "id": "sc10-judge",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 11,
+      "gradableCount": 11
+    },
+    {
+      "id": "sc10-blank",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 10,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc10-short",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 2,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc10-comprehensive",
+      "chapterId": "sc10",
+      "chapterTitle": "字处理软件",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 8,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc11-single",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 31,
+      "gradableCount": 31
+    },
+    {
+      "id": "sc11-multi",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 2,
+      "gradableCount": 2
+    },
+    {
+      "id": "sc11-judge",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 5,
+      "gradableCount": 5
+    },
+    {
+      "id": "sc11-blank",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 12,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc11-short",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 1,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc11-comprehensive",
+      "chapterId": "sc11",
+      "chapterTitle": "演示文稿软件",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 3,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc12-single",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 64,
+      "gradableCount": 64
+    },
+    {
+      "id": "sc12-multi",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 3,
+      "gradableCount": 3
+    },
+    {
+      "id": "sc12-judge",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 6,
+      "gradableCount": 6
+    },
+    {
+      "id": "sc12-blank",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 19,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc12-short",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 1,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc12-comprehensive",
+      "chapterId": "sc12",
+      "chapterTitle": "电子表格软件",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 11,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc13-single",
+      "chapterId": "sc13",
+      "chapterTitle": "数据库技术",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 62,
+      "gradableCount": 62
+    },
+    {
+      "id": "sc13-judge",
+      "chapterId": "sc13",
+      "chapterTitle": "数据库技术",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 10,
+      "gradableCount": 10
+    },
+    {
+      "id": "sc13-blank",
+      "chapterId": "sc13",
+      "chapterTitle": "数据库技术",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 22,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc13-comprehensive",
+      "chapterId": "sc13",
+      "chapterTitle": "数据库技术",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 9,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc14-single",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "单项选择题",
+      "kind": "single",
+      "autoJudged": true,
+      "questionCount": 41,
+      "gradableCount": 41
+    },
+    {
+      "id": "sc14-multi",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "多项选择题",
+      "kind": "multi",
+      "autoJudged": true,
+      "questionCount": 1,
+      "gradableCount": 1
+    },
+    {
+      "id": "sc14-judge",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "判断题",
+      "kind": "judge",
+      "autoJudged": true,
+      "questionCount": 6,
+      "gradableCount": 6
+    },
+    {
+      "id": "sc14-blank",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "填空题",
+      "kind": "blank",
+      "autoJudged": false,
+      "questionCount": 29,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc14-short",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "简答题",
+      "kind": "short",
+      "autoJudged": false,
+      "questionCount": 6,
+      "gradableCount": 0
+    },
+    {
+      "id": "sc14-comprehensive",
+      "chapterId": "sc14",
+      "chapterTitle": "程序设计",
+      "title": "综合应用题",
+      "kind": "comprehensive",
+      "autoJudged": false,
+      "questionCount": 20,
+      "gradableCount": 0
+    }
+  ]
+}

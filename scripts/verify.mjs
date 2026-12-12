@@ -768,6 +768,51 @@ await step("专题页逐级退出：题目→册页→专项分类", async () =>
   await page.screenshot({ path: `${OUT}/24-back-chain.png` });
 });
 
+await step("800题大专题：14章、按题型开练、插图可加载", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${BASE}/library`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=800题", { timeout: 10000 });
+  await page.click("text=800题");
+  await page.waitForURL("**/sichuan", { timeout: 10000 });
+  await page.waitForSelector("[data-sc-chapter]", { timeout: 10000 });
+
+  const chapters = await page.locator("[data-sc-chapter]").count();
+  if (chapters !== 14) throw new Error(`应显示 14 章，实际 ${chapters}`);
+  await page.screenshot({ path: `${OUT}/26-sichuan-chapters.png`, fullPage: true });
+
+  // 第 3 章有配图单选：进练习后图要真的加载出来，且不横向溢出
+  const single = page
+    .locator("[data-sc-chapter='sc3']")
+    .getByRole("button", { name: "开始" })
+    .first();
+  await single.click();
+  await page.waitForSelector("text=第 1 / 59 题", { timeout: 15000 });
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  if (overflow > 1) throw new Error(`390px 横向溢出 ${overflow}px`);
+  await page.screenshot({ path: `${OUT}/27-sichuan-quiz.png` });
+
+  // 数据层核对：题量、章节数、图片真实存在
+  const meta = await page.evaluate(async (base) => ({
+    report: await fetch(`${base}/data/sichuan/report.json`).then((r) => r.json()),
+    units: await fetch(`${base}/data/sichuan/units.json`).then((r) => r.json()),
+  }), BASE);
+  if (meta.report.total !== 1062) throw new Error(`题量应为 1062，实际 ${meta.report.total}`);
+  if (meta.report.chapters.length !== 14) throw new Error("章节报告不是 14 章");
+  if (meta.units.units.length < 60) throw new Error(`题型小节过少：${meta.units.units.length}`);
+  const fig = await page.evaluate(async (base) => {
+    const c = await fetch(`${base}/data/chapters/sc3.json`).then((r) => r.json());
+    const q = c.questions.find((x) => x.figure);
+    if (!q) return null;
+    const res = await fetch(`${base}/${q.figure.src}`);
+    return { status: res.status, type: res.headers.get("content-type") };
+  }, BASE);
+  if (!fig || fig.status !== 200 || !fig.type?.includes("image")) {
+    throw new Error(`配图未加载：${JSON.stringify(fig)}`);
+  }
+});
+
 await step("桌面端布局", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(BASE, { waitUntil: "networkidle" });

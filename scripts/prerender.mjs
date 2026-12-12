@@ -23,6 +23,7 @@ const ROUTES = [
   { path: "/", title: "计基速刷 · 江西专升本计算机题库" },
   { path: "/library", title: "选择题库 · 计基速刷" },
   { path: "/topics", title: "专项背诵 · 计基速刷" },
+  { path: "/sichuan", title: "四川800题 · 计基速刷" },
   { path: "/topics/t4", title: "简答题专项 · 计基速刷" },
   { path: "/topics/t4/read", title: "简答题专项速览 · 计基速刷" },
   { path: "/topics/t2", title: "计算题专项 · 计基速刷" },

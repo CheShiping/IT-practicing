@@ -380,3 +380,45 @@
   - 代价：本机分支和远端分支从此「同内容不同哈希」，下次 push 会提示分叉；若代理恢复，用 `git push --force-with-lease` 对齐即可，否则继续走 API（脚本 `build/push-via-api.py`）。
 - 线上实测（390px 访问 https://cheshiping.github.io/IT-practicing/topics/t4/recite?g=t4-g1）：返回一次 → `/topics/t4`，再返回 → `/topics`，再返回 → `/library`；随后按浏览器后退，**没有**回到 `/recite`。
 - 截图：`build/verify/25-online-back.png`。
+
+---
+
+## 2026-12-12 · 四川800题大专题入库
+
+用户要求：把 `docx/题库/四川-800题-答案+解析.pdf` 转成在线题目、图片同样保留，单开大专题「800题」并按原书 14 章分小专题。方向确认：题库页新增第三个分段入口、小专题按原书 14 章、客观判分 + 主观背答案。
+
+### 数据解析
+
+- 原书虽叫 800 题，序言写明实际 947 客观 + 25 简答 + 88 应用。按 PDF 题号严格连续性切题后得 1062 题（客观 949，比序言多 2，以原书题号为准），14 章合计与逐章题号 1..N 完全吻合。
+- 新增 `scripts/extract_sichuan.py`：靠「期望题号」状态机切题（解析正文里三位数字极多，只认连续的那个），收集题干/选项/答案/解析；支持四个选项挤在同一 block、答案在「答：」后换行、知识点编号归章。
+- 图片：每页固定的 3 张（右侧竖条 + 二维码，xref 436/437/438）是水印，排除；其余按 y 坐标归题，`get_image_info(xrefs=True)` 拿真实 xref，裁白边转 WebP → 161 张，148 道题挂图。
+- 输出 `public/data/chapters/sc1..sc14.json`（复用 Chapter 结构，答题页/错题本/收藏/结果页按 chapterId 直接加载）、`public/data/sichuan/units.json`（68 个题型小节）、`report.json`（逐章统计 + 无答案题清单）。
+- 原书第 14 章 072–088 等 22 题确实没给答案（末页只有题干与图），`flags: ["原书未给答案"]` 显式标注，不代答。
+
+### 界面
+
+- `Segments.tsx` 加第三项「800题」，`/sichuan` 新页列 14 章小专题，章内按题型小节开始练习；答题、判分、错题、笔记全复用现有流程，未改答题页。
+- `prerender.mjs` 加 `/sichuan` 静态路由。
+- 踩坑：题目 JSON 初次未写 `sectionId`，`start()` 按 sectionId 过滤落空触发 alert；补上后正常。
+
+### 门禁
+
+- `npm run check` 退出码 0，33 步全 OK，无控制台错误（2026-12-12）。
+- 新增用例「800题大专题：14章、按题型开练、插图可加载」，断言 14 章、进第 3 章单选显示 1/59、390px 无溢出、题量 1062、配图 200 + image。
+- 截图：`build/verify/26-sichuan-chapters.png`、`27-sichuan-quiz.png`。
+- 未推送：等用户过目后按规则推送并取 CI 回执。
+
+---
+
+## 当前状态
+
+最后更新：2026-12-12 19:35
+
+当前目标：四川 800 题大专题已入库（1062 题 / 14 章 / 161 张插图），本地门禁全绿，等待用户过目后推送上线。
+
+下一步建议：先抽查几道带图题与无答案题的解析是否对得上原书；确认后提交并推送，取 CI 回执、验线上数据与图片。
+
+## 复现命令
+
+- `npm run check` → 退出码 0，32 步全 OK（2026-12-11）。
+- 线上校验：`curl https://cheshiping.github.io/IT-practicing/data/topics/index.json` → 四册均 `ready`。
