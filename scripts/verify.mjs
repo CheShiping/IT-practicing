@@ -818,6 +818,36 @@ await step("800题大专题：14章、按题型开练、插图可加载", async 
   }
 });
 
+await step("800题作答后章节已练数增加且重做有留痕", async () => {
+  // 接上一条用例：当前停在 sc3 单选练习第 1 题
+  await page.locator('[aria-label^="选项 "]').first().click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await page.waitForSelector('[role="status"]', { timeout: 10000 });
+  const qid = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("msz.v1.app") || "{}").state || {};
+    return s.current?.questionIds?.[0] ?? "";
+  });
+  if (!qid.startsWith("sc3-")) throw new Error(`当前不是 800 题：${qid}`);
+
+  await page.goto(`${BASE}/sichuan`, { waitUntil: "networkidle" });
+  await page.waitForSelector("[data-sc-chapter='sc3']", { timeout: 10000 });
+  const chapter = await page.locator("[data-sc-chapter='sc3']").innerText();
+  const m = chapter.match(/已练\s*(\d+)/);
+  if (!m || Number(m[1]) < 1) throw new Error(`第3章已练数应≥1，实际「${chapter.slice(0, 80)}」`);
+  const unitLine = await page.locator("[data-sc-chapter='sc3'] li").first().innerText();
+  if (!/已练\s*[1-9]/.test(unitLine)) throw new Error(`小节已练数未增加：${unitLine}`);
+  await page.locator("[data-sc-chapter='sc3']").screenshot({
+    path: `${OUT}/30b-sichuan-progress-list.png`,
+  });
+
+  // 重开同一小节，题面应显示上次作答
+  await page.locator("[data-sc-chapter='sc3']").getByRole("button", { name: "开始" }).first().click();
+  await page.waitForSelector("text=提交答案", { timeout: 15000 });
+  const strip = await page.locator("[data-last-answer]").first().textContent();
+  if (!strip || !/上次作答/.test(strip)) throw new Error(`800题重做没有留痕：${strip ?? "（无）"}`);
+  await page.screenshot({ path: `${OUT}/30-sichuan-progress.png`, fullPage: true });
+});
+
 await step("重做同组题保留上次作答留痕且仍可重做", async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE, { waitUntil: "networkidle" });

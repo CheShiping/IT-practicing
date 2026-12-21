@@ -4,7 +4,7 @@
 
 ## 当前目标
 
-答题记录留痕与自主清除已完成并上线：重做同组题显示上次作答且仍可重做，「我的」页新增「清除答题记录」按钮，只清作答明细/正确率/错题本，保留笔记、收藏、背诵自评。本地门禁全绿（35 步），CI success，线上 bundle 已校验。
+答题记录留痕与自主清除已上线（commit `74fe59b`）；随后修复 800 题「已练」始终为 0 的问题（unit id 与题 id 前缀不一致，改按 `sectionId` 映射统计），本地门禁全绿（36 步），等待提交上线。
 
 ## 阻塞点
 
@@ -14,12 +14,12 @@
 
 ## 改动文件
 
-- 修改：`src/store/useAppStore.ts`（answerLog / logAnswer / clearAnswerRecords / migrateIds / resetAll / partialize）、`src/features/quiz/QuizPage.tsx`（留痕条 + 记录写库 + 答题卡标记）、`src/components/common/AnswerSheet.tsx`（practiced 标记与图例）、`src/features/profile/ProfilePage.tsx`（清除按钮 + AlertDialog + 导入导出）、`scripts/verify.mjs`（两条新用例 + 修配图用例覆盖 localStorage 的老问题）、`feature_list.json`、`progress.md`
-- 生成：`build/verify/28-answer-history.png`、`29-clear-records.png`、`07-profile.png`
+- 修改：`src/store/useAppStore.ts`（answerLog / logAnswer / clearAnswerRecords / migrateIds / resetAll / partialize）、`src/features/quiz/QuizPage.tsx`（留痕条 + 记录写库 + 答题卡标记）、`src/components/common/AnswerSheet.tsx`（practiced 标记与图例）、`src/features/profile/ProfilePage.tsx`（清除按钮 + AlertDialog + 导入导出）、`src/features/sichuan/SichuanPage.tsx`（800 题按 sectionId 统计已练）、`scripts/verify.mjs`（三条新用例 + 修配图用例覆盖 localStorage 的老问题）、`feature_list.json`、`progress.md`
+- 生成：`build/verify/28-answer-history.png`、`29-clear-records.png`、`07-profile.png`、`30-sichuan-progress.png`、`30b-sichuan-progress-list.png`
 
 ## 下一步
 
-1. 本次已全部完成：提交 `74fe59b`、CI run `50796637291` success、线上 bundle 含新文案。文档回执已补齐，待提交后工作区干净。
+1. 提交 800 题进度修复（只暂存 `src/features/sichuan/SichuanPage.tsx`、`scripts/verify.mjs`、`feature_list.json`、`progress.md`、`session-handoff.md`），再 `python build/api_push.py` 推送，取 CI 回执并补进 `progress.md`。
 2. 用户若反馈留痕条文案/位置不合适，按 `data-last-answer` 定位调整；若反馈清除范围不对，改 `clearAnswerRecords`。
 3. 下一次推送若 git 协议仍失败，直接 `python build/api_push.py`，推完取 `gh run list --limit 1 --json headSha,conclusion` 回执。
 

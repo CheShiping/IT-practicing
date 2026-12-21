@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Loader2, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -43,13 +43,35 @@ export default function SichuanPage() {
   const progress = useAppStore((s) => s.progress);
   const [starting, setStarting] = useState<string | null>(null);
   const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // 800 题的题 id 是 sc3-p1-002 这种「页-序号」，与 unit id（sc3-single）不同前缀；
+  // 已练数必须按题目真实的 sectionId 归属统计，不能猜 id 前缀。
+  const [unitOf, setUnitOf] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (!units) return;
+    let alive = true;
+    const chapterIds = [...new Set(units.map((u) => u.chapterId))];
+    Promise.all(chapterIds.map((id) => loadChapter(id)))
+      .then((chapters) => {
+        if (!alive) return;
+        const map: Record<string, string> = {};
+        for (const c of chapters) {
+          for (const q of c.questions) if (q.sectionId) map[q.id] = q.sectionId;
+        }
+        setUnitOf(map);
+      })
+      .catch(() => alive && setUnitOf({}));
+    return () => {
+      alive = false;
+    };
+  }, [units]);
 
   const groups = useMemo(() => (units ? groupByChapter(units) : []), [units]);
   const totalQ = units?.reduce((a, u) => a + u.questionCount, 0) ?? 0;
 
   const doneOf = (list: Unit[]) =>
     list.reduce(
-      (a, u) => a + Object.keys(progress).filter((k) => k.startsWith(`${u.id}-`)).length,
+      (a, u) => a + Object.keys(progress).filter((k) => unitOf[k] === u.id).length,
       0,
     );
 
@@ -136,8 +158,8 @@ export default function SichuanPage() {
                 </button>
                 <div className={isOpen ? "space-y-2 pt-2.5" : "hidden"}>
                   {g.units.map((u) => {
-                    const doneCount = Object.keys(progress).filter((k) =>
-                      k.startsWith(`${u.id}-`),
+                    const doneCount = Object.keys(progress).filter(
+                      (k) => unitOf[k] === u.id,
                     ).length;
                     const pct = u.questionCount
                       ? Math.round((doneCount / u.questionCount) * 100)
