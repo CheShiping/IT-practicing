@@ -9,6 +9,14 @@ export interface ProgressRecord {
   streak: number;
 }
 
+/** 单次作答的留痕：数组最新一条在前，只留最近 20 次 */
+export interface AnswerRecord {
+  answer: string[];
+  correct: boolean;
+  at: number;
+  sessionTitle: string;
+}
+
 export interface SessionState {
   id: string;
   unitIds: string[];
@@ -33,6 +41,8 @@ export interface Profile {
 
 interface AppState {
   profile: Profile;
+  /** 每题的作答历史，用于重做时留痕；不受「清除答题记录」以外的操作影响 */
+  answerLog: Record<string, AnswerRecord[]>;
   progress: Record<string, ProgressRecord>;
   wrongBook: Record<string, { count: number; lastAt: number; resolved: boolean }>;
   favorites: string[];
@@ -47,6 +57,8 @@ interface AppState {
   legacyMerged: boolean;
 
   setProfile: (p: Partial<Profile>) => void;
+  /** 追加一次作答留痕 */
+  logAnswer: (qid: string, answer: string[], correct: boolean, sessionTitle: string) => void;
   recordAnswer: (qid: string, correct: boolean) => void;
   addWrong: (qid: string) => void;
   removeWrong: (qid: string) => void;
@@ -61,6 +73,8 @@ interface AppState {
   updateSession: (patch: Partial<SessionState>) => void;
   endSession: () => void;
   clearSession: () => void;
+  /** 只清作答明细、累计正确率与错题本；笔记、收藏、背诵自评保留 */
+  clearAnswerRecords: () => void;
   resetAll: () => void;
   /** 按「旧 id -> 新 id」把本地记录搬到新题号上，只跑一次 */
   migrateIds: (map: Record<string, string>) => void;
@@ -88,6 +102,7 @@ export const useAppStore = create<AppState>()(
         fontScale: "100",
         reduceMotion: false,
       },
+      answerLog: {},
       progress: {},
       wrongBook: {},
       favorites: [],
@@ -99,6 +114,17 @@ export const useAppStore = create<AppState>()(
       legacyMerged: false,
 
       setProfile: (p) => set((s) => ({ profile: { ...s.profile, ...p } })),
+
+      logAnswer: (qid, answer, correct, sessionTitle) =>
+        set((s) => ({
+          answerLog: {
+            ...s.answerLog,
+            [qid]: [
+              { answer: [...answer], correct, at: Date.now(), sessionTitle },
+              ...(s.answerLog[qid] ?? []),
+            ].slice(0, 20),
+          },
+        })),
 
       recordAnswer: (qid, correct) =>
         set((s) => {
@@ -158,7 +184,15 @@ export const useAppStore = create<AppState>()(
               : s.progress;
           const wrongBook = { ...s.wrongBook };
           delete wrongBook[qid];
-          return { progress, wrongBook };
+          const history = s.answerLog[qid];
+          const answerLog =
+            history?.length && !history[0].correct
+              ? {
+                  ...s.answerLog,
+                  [qid]: [{ ...history[0], correct: true }, ...history.slice(1)],
+                }
+              : s.answerLog;
+          return { progress, wrongBook, answerLog };
         }),
 
       toggleFavorite: (qid) =>
@@ -205,8 +239,18 @@ export const useAppStore = create<AppState>()(
 
       clearSession: () => set({ current: null }),
 
+      clearAnswerRecords: () =>
+        set({
+          answerLog: {},
+          progress: {},
+          wrongBook: {},
+          sessions: [],
+          current: null,
+        }),
+
       resetAll: () =>
         set({
+          answerLog: {},
           progress: {},
           wrongBook: {},
           favorites: [],
@@ -232,6 +276,7 @@ export const useAppStore = create<AppState>()(
             results: remap(x.results),
           });
           return {
+            answerLog: remap(s.answerLog),
             progress: remap(s.progress),
             wrongBook: remap(s.wrongBook),
             notes: remap(s.notes),
@@ -251,6 +296,7 @@ export const useAppStore = create<AppState>()(
       skipHydration: true,
       partialize: (s) => ({
         profile: s.profile,
+        answerLog: s.answerLog,
         progress: s.progress,
         wrongBook: s.wrongBook,
         favorites: s.favorites,

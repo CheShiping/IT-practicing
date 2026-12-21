@@ -38,6 +38,8 @@ export default function QuizPage() {
   );
   const favorites = useAppStore((s) => s.favorites);
   const notes = useAppStore((s) => s.notes);
+  const answerLog = useAppStore((s) => s.answerLog);
+  const logAnswer = useAppStore((s) => s.logAnswer);
   const updateSession = useAppStore((s) => s.updateSession);
   const recordAnswer = useAppStore((s) => s.recordAnswer);
   const addWrong = useAppStore((s) => s.addWrong);
@@ -119,8 +121,9 @@ export default function QuizPage() {
       results: { ...session.results, [question.id]: ok },
     });
     recordAnswer(question.id, ok);
+    logAnswer(question.id, entry, ok, session.title);
     if (!ok) addWrong(question.id);
-  }, [session, question, selected, blankInput, updateSession, recordAnswer, addWrong]);
+  }, [session, question, selected, blankInput, updateSession, recordAnswer, logAnswer, addWrong]);
 
   /** 填空申诉：参考答案来自扫描件，OCR 可能有误差，允许把这次判错改正 */
   const amend = useCallback(() => {
@@ -138,9 +141,10 @@ export default function QuizPage() {
         results: { ...session.results, [question.id]: ok },
       });
       recordAnswer(question.id, ok);
+      logAnswer(question.id, [], ok, session.title);
       if (!ok) addWrong(question.id);
     },
-    [session, question, updateSession, recordAnswer, addWrong],
+    [session, question, updateSession, recordAnswer, logAnswer, addWrong],
   );
 
   function optionState(key: string): OptionState {
@@ -256,17 +260,20 @@ export default function QuizPage() {
     Boolean(question.analysis) &&
     question.analysis.trim() === (question.answerText ?? "").trim();
   const hasNote = Boolean(notes[question.id]);
+  const history = answerLog[question.id] ?? [];
+  const lastRecord = history[0];
 
   const sheetGroups: SheetGroup[] = [
     {
       title: session.title,
       items: questions.map((q, i) => ({
         no: i + 1,
+        practiced: Boolean(answerLog[q.id]?.length),
         state:
           i === index
             ? ("current" as const)
             : session.revealed[q.id] === undefined
-              ? ("unanswered" as const)
+              ? (answerLog[q.id]?.length ? ("practiced" as const) : ("unanswered" as const))
               : session.results[q.id]
                 ? ("correct" as const)
                 : ("wrong" as const),
@@ -419,6 +426,25 @@ export default function QuizPage() {
               <p className="num mt-2 text-[11px] font-bold text-azure">已选 {selected.length} 项</p>
             ) : null}
           </article>
+
+          {/* 上次作答留痕：重做时提示历史答案，但不锁住本题，仍可重新作答 */}
+          {!revealed && !isRecite && lastRecord ? (
+            <section
+              data-last-answer
+              className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-[12px] border border-yellow/60 bg-[#fff9e6] px-3 py-2 text-[11.5px] font-semibold text-ink-2"
+            >
+              <span className="text-ink-3">上次作答</span>
+              <span className="num font-extrabold text-ink">
+                {lastRecord.answer.length ? lastRecord.answer.join(" ") : "自评"}
+              </span>
+              <span className={lastRecord.correct ? "text-green-ink" : "text-red"}>
+                {lastRecord.correct ? "答对" : "答错"}
+              </span>
+              <span className="num text-ink-3">
+                {formatAnswerDate(lastRecord.at)} · 已练 {history.length} 次
+              </span>
+            </section>
+          ) : null}
 
           {/* 作答区：选择 / 填空 / 主观自评 */}
           {mode === "choice" ? (
@@ -778,6 +804,11 @@ function IconBtn({
       {children}
     </button>
   );
+}
+
+function formatAnswerDate(at: number) {
+  const d = new Date(at);
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 
 function globalAccuracy() {

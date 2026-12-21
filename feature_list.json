@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12",
+  "updatedAt": "2026-12-21",
   "note": "只允许一个 active 功能；status 取值 todo | active | done | blocked。name 是功能标题，description 是一句话说明，dependencies 列出依赖的功能 id。acceptance 必须是可观察行为，evidence 必须是可复核的东西（命令输出、截图、commit），不是形容词。",
   "features": [
     {
@@ -277,6 +277,28 @@
         "npm run check 退出码 0，33 步全 OK，无控制台错误（2026-12-12）",
         "build/verify/26-sichuan-chapters.png / 27-sichuan-quiz.png",
         "public/data/sichuan/report.json、public/data/sichuan/units.json（68 个题型小节）"
+      ]
+    },
+    {
+      "id": "answer-history-persistence",
+      "name": "答题记录留痕与自主清除",
+      "description": "重新开练保留上次作答留痕但可重做；我的页提供只清答题记录的按钮，笔记收藏背诵进度保留。",
+      "status": "done",
+      "dependencies": [
+        "harness-gate",
+        "quiz-all-types"
+      ],
+      "acceptance": [
+        "从题库重开同一组题，第 1 题未作答时题面显示「上次作答 A · 答对 · 12月21日 · 已练 1 次」，答题卡该格 aria-label 含「上次已答」，选项可点且提交按钮可用",
+        "重新作答后留痕追加、已练次数递增；填空申诉改正后最近一条留痕同步改为答对",
+        "在「我的」点「清除答题记录」并确认后，作答明细、累计正确率、错题本与历史会话归零，笔记、收藏与背诵自评仍在；重开同组题不再显示上次作答",
+        "390px 下留痕条与答题卡无横向溢出，原「清空」按钮改名为「清空全部」以区分"
+      ],
+      "evidence": [
+        "先红：旧构建两条新用例 FAIL（找不到 [data-last-answer]；笔记/收藏未就绪）",
+        "根因修复：verify.mjs 配图用例原先覆盖整个 localStorage，抹掉此前进度，改为只替换会话",
+        "npm run check 退出码 0，35 步全 OK，无控制台错误（2026-12-21）",
+        "build/verify/28-answer-history.png（留痕条）/ 29-clear-records.png（清除后无留痕）/ 07-profile.png（新按钮）"
       ]
     }
   ]

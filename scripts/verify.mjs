@@ -471,9 +471,14 @@ await step("题干配图可加载且不溢出", async () => {
       results: {},
       startedAt: Date.now(),
     };
+    // 只替换会话，保留此前用例攒下的进度/笔记/收藏/作答留痕
+    const saved = JSON.parse(localStorage.getItem("msz.v1.app") || "{}");
     localStorage.setItem(
       "msz.v1.app",
-      JSON.stringify({ state: { sessions: [s], current: s }, version: 1 }),
+      JSON.stringify({
+        ...saved,
+        state: { ...(saved.state || {}), sessions: [s], current: s },
+      }),
     );
   });
   await page.goto(`${BASE}/quiz/fig-check`, { waitUntil: "networkidle" });
@@ -811,6 +816,88 @@ await step("800题大专题：14章、按题型开练、插图可加载", async 
   if (!fig || fig.status !== 200 || !fig.type?.includes("image")) {
     throw new Error(`配图未加载：${JSON.stringify(fig)}`);
   }
+});
+
+await step("重做同组题保留上次作答留痕且仍可重做", async () => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.click("text=开始刷题");
+  await page.waitForSelector("text=选题", { timeout: 15000 });
+  await page.locator("button", { hasText: "计算机基础知识" }).first().click();
+  await page.waitForSelector("text=二、题型", { timeout: 10000 });
+  await page.getByRole("button", { name: "开始", exact: true }).click();
+  await page.waitForSelector("text=提交答案", { timeout: 45000 });
+
+  const strip = await page.locator("[data-last-answer]").first().textContent();
+  if (!strip || !/上次作答/.test(strip) || !/已练\s*1\s*次/.test(strip)) {
+    throw new Error(`题面未显示上次作答留痕：${strip ?? "（没有该元素）"}`);
+  }
+  const cell = await page.locator('button[aria-label^="第 1 题"]').first().getAttribute("aria-label");
+  if (!cell?.includes("上次已答")) throw new Error(`答题卡未标记历史已练：${cell}`);
+  const optDisabled = await page.evaluate(
+    () => document.querySelector('[aria-label^="选项 "]')?.disabled ?? true,
+  );
+  if (optDisabled) throw new Error("留痕后选项仍被禁用");
+  await page.locator('[aria-label^="选项 "]').first().click();
+  const canSubmit = await page.evaluate(() => {
+    const btn = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "提交答案",
+    );
+    return !btn?.disabled;
+  });
+  if (!canSubmit) throw new Error("留痕后不能重新作答");
+
+  // 留一组笔记与收藏，下一步验证定向清除不会误删
+  await page.getByRole("button", { name: "收藏本题" }).first().click();
+  await page.getByRole("button", { name: "笔记" }).first().click();
+  await page.locator('textarea[aria-label="笔记内容"]').fill("清除答题记录后我还在");
+  await page.getByRole("button", { name: "保存", exact: true }).click();
+  await page.screenshot({ path: `${OUT}/28-answer-history.png`, fullPage: true });
+});
+
+await step("清除答题记录只清作答明细", async () => {
+  await page.goto(`${BASE}/profile`, { waitUntil: "networkidle" });
+  await page.waitForSelector("text=关于", { timeout: 10000 });
+  const before = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("msz.v1.app") || "{}").state || {};
+    return {
+      notes: Object.keys(s.notes || {}).length,
+      favorites: (s.favorites || []).length,
+    };
+  });
+  if (!before.notes || !before.favorites) throw new Error(`前置笔记/收藏未就绪：${JSON.stringify(before)}`);
+
+  await page.getByRole("button", { name: "清除答题记录" }).click();
+  await page.getByRole("button", { name: "确认清除" }).click();
+  await page.waitForTimeout(300);
+
+  const after = await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem("msz.v1.app") || "{}").state || {};
+    return {
+      log: Object.keys(s.answerLog || {}).length,
+      progress: Object.keys(s.progress || {}).length,
+      wrong: Object.keys(s.wrongBook || {}).length,
+      sessions: (s.sessions || []).length,
+      notes: Object.keys(s.notes || {}).length,
+      favorites: (s.favorites || []).length,
+    };
+  });
+  if (after.log || after.progress || after.wrong || after.sessions) {
+    throw new Error(`答题记录未清空：${JSON.stringify(after)}`);
+  }
+  if (after.notes !== before.notes || after.favorites !== before.favorites) {
+    throw new Error(`笔记/收藏被误删：${JSON.stringify(before)} → ${JSON.stringify(after)}`);
+  }
+  if (!/0\s*题记录/.test(await page.textContent("body"))) throw new Error("我的页记录数未归零");
+
+  await page.goto(BASE, { waitUntil: "networkidle" });
+  await page.click("text=开始刷题");
+  await page.waitForSelector("text=选题", { timeout: 15000 });
+  await page.locator("button", { hasText: "计算机基础知识" }).first().click();
+  await page.getByRole("button", { name: "开始", exact: true }).click();
+  await page.waitForSelector("text=提交答案", { timeout: 45000 });
+  if (await page.locator("[data-last-answer]").count()) throw new Error("清除后重做仍显示上次作答");
+  await page.screenshot({ path: `${OUT}/29-clear-records.png`, fullPage: true });
 });
 
 await step("桌面端布局", async () => {

@@ -1,6 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { PageContainer, SectionHead, TopBar } from "@/components/layout/AppShell";
 import { useManifest } from "@/data/hooks";
 import { useAppStore } from "@/store/useAppStore";
@@ -10,11 +20,13 @@ export default function ProfilePage() {
   const profile = useAppStore((s) => s.profile);
   const setProfile = useAppStore((s) => s.setProfile);
   const resetAll = useAppStore((s) => s.resetAll);
+  const clearAnswerRecords = useAppStore((s) => s.clearAnswerRecords);
   const progress = useAppStore((s) => s.progress);
   const wrongBook = useAppStore((s) => s.wrongBook);
   const notes = useAppStore((s) => s.notes);
   const favorites = useAppStore((s) => s.favorites);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [clearOpen, setClearOpen] = useState(false);
 
   useEffect(() => {
     if (manifest && useAppStore.getState().dataVersion !== manifest.dataVersion) {
@@ -26,6 +38,7 @@ export default function ProfilePage() {
     const data = {
       exportedAt: new Date().toISOString(),
       profile,
+      answerLog: useAppStore.getState().answerLog,
       progress,
       wrongBook,
       notes,
@@ -48,6 +61,7 @@ export default function ProfilePage() {
         const data = JSON.parse(String(reader.result));
         useAppStore.setState({
           profile: { ...profile, ...(data.profile ?? {}) },
+          answerLog: data.answerLog ?? {},
           progress: data.progress ?? {},
           wrongBook: data.wrongBook ?? {},
           notes: data.notes ?? {},
@@ -184,14 +198,24 @@ export default function ProfilePage() {
                 onClick={() => {
                   if (confirm("确定清空全部本地学习数据？该操作不可恢复。")) {
                     resetAll();
-                    toast.success("已清空本地数据");
+                    toast.success("已清空全部本地数据");
                   }
                 }}
                 className="press h-10 rounded-[11px] bg-red-tint text-[13px] font-bold text-red active:translate-y-[1px]"
               >
-                清空
+                清空全部
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setClearOpen(true)}
+              className="press mt-2 h-10 w-full rounded-[11px] bg-shell text-[13px] font-bold text-ink-2 hover:bg-shell-2 active:translate-y-[1px]"
+            >
+              清除答题记录
+            </button>
+            <p className="mt-1.5 px-1 text-[10.5px] leading-4 text-ink-3">
+              只清作答明细、累计正确率与错题本；笔记、收藏和背诵进度保留。
+            </p>
             <input
               ref={fileRef}
               type="file"
@@ -252,6 +276,32 @@ export default function ProfilePage() {
           </p>
         </div>
       </PageContainer>
+
+      <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
+        <AlertDialogContent className="rounded-[18px]">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-extrabold">清除答题记录？</AlertDialogTitle>
+            <AlertDialogDescription>
+              会清掉每道题的作答留痕、累计正确率与错题本，之后重做不会再显示上次答案。笔记、收藏和背诵进度不受影响，该操作不可恢复。
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline" className="rounded-[10px]">
+              取消
+            </AlertDialogCancel>
+            <AlertDialogAction
+              className="rounded-[10px] bg-red text-white"
+              onClick={() => {
+                clearAnswerRecords();
+                setClearOpen(false);
+                toast.success("已清除答题记录");
+              }}
+            >
+              确认清除
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

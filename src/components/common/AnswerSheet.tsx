@@ -2,7 +2,12 @@ import { cn } from "cn";
 
 export interface SheetGroup {
   title: string;
-  items: { no: number; state: "correct" | "wrong" | "unanswered" | "current" }[];
+  items: {
+    no: number;
+    state: "correct" | "wrong" | "unanswered" | "current" | "practiced";
+    /** 历史作答留痕，可与当前格/本次判定并存 */
+    practiced?: boolean;
+  }[];
 }
 
 /**
@@ -25,6 +30,9 @@ export function AnswerSheet({
             <ul className="flex shrink-0 items-center gap-3 text-[10.5px] font-semibold text-ink-3">
               <Legend className="bg-green-bright" label="答对" />
               <Legend className="bg-red" label="答错" />
+              {g.items.some((it) => it.practiced || it.state === "practiced") ? (
+                <Legend className="bg-[#fff9e6] ring-1 ring-yellow/70 ring-inset" label="上次已答" />
+              ) : null}
               <Legend className="bg-paper border-2 border-shell-2" label="未答" />
             </ul>
           </div>
@@ -35,8 +43,16 @@ export function AnswerSheet({
                   type="button"
                   onClick={() => onJump(it.no)}
                   aria-label={`第 ${it.no} 题，${
-                    it.state === "correct" ? "答对" : it.state === "wrong" ? "答错" : "未答"
-                  }`}
+                    it.state === "correct"
+                      ? "答对"
+                      : it.state === "wrong"
+                        ? "答错"
+                        : it.state === "practiced"
+                          ? "上次已答"
+                          : it.state === "current"
+                            ? "当前"
+                            : "未答"
+                  }${it.practiced && it.state !== "practiced" ? "，上次已答" : ""}`}
                   aria-current={it.state === "current" ? "true" : undefined}
                   className={cn(
                     "num flex h-11 w-full items-center justify-center rounded-[10px] text-[12px] font-bold transition-colors",
@@ -44,7 +60,12 @@ export function AnswerSheet({
                       "bg-paper text-ink-3 shadow-[0_1px_0_rgba(12,26,40,.04)] hover:bg-shell",
                     it.state === "correct" && "bg-green-bright text-[#143d30] hover:brightness-110",
                     it.state === "wrong" && "bg-red text-white hover:brightness-110",
+                    it.state === "practiced" &&
+                      "bg-[#fff9e6] text-ink-2 ring-1 ring-yellow/70 ring-inset hover:bg-[#fff3cc]",
                     it.state === "current" && "outline-3 outline-offset-1 outline-yellow",
+                    it.practiced &&
+                      it.state === "current" &&
+                      "bg-[#fff9e6] text-ink-2 ring-1 ring-yellow/70 ring-inset",
                   )}
                 >
                   {it.no}
