@@ -845,7 +845,22 @@ await step("800题作答后章节已练数增加且重做有留痕", async () =>
   await page.waitForSelector("text=提交答案", { timeout: 15000 });
   const strip = await page.locator("[data-last-answer]").first().textContent();
   if (!strip || !/上次作答/.test(strip)) throw new Error(`800题重做没有留痕：${strip ?? "（无）"}`);
+  const badCell = await page.locator('button[aria-label^="第 1 题"]').first().getAttribute("aria-label");
+  if (!badCell?.includes("上次答错")) throw new Error(`答题卡未标明上次答错：${badCell}`);
+  const badBg = await page
+    .locator('button[aria-label^="第 1 题"]')
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  if (badBg !== "rgb(253, 238, 235)") {
+    throw new Error(`上次答错格应为浅红底，实际 ${badBg}`);
+  }
+  if (!(await page.getByText("上次答错").count())) throw new Error("答题卡缺少「上次答错」图例");
   await page.screenshot({ path: `${OUT}/30-sichuan-progress.png`, fullPage: true });
+  await page.getByRole("button", { name: "答题卡" }).first().click();
+  await page.waitForTimeout(350);
+  await page.screenshot({ path: `${OUT}/30c-answer-sheet-history.png` });
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(250);
 });
 
 await step("重做同组题保留上次作答留痕且仍可重做", async () => {
@@ -863,7 +878,14 @@ await step("重做同组题保留上次作答留痕且仍可重做", async () =>
     throw new Error(`题面未显示上次作答留痕：${strip ?? "（没有该元素）"}`);
   }
   const cell = await page.locator('button[aria-label^="第 1 题"]').first().getAttribute("aria-label");
-  if (!cell?.includes("上次已答")) throw new Error(`答题卡未标记历史已练：${cell}`);
+  if (!cell?.includes("上次答对")) throw new Error(`答题卡未标明上次答对：${cell}`);
+  const goodBg = await page
+    .locator('button[aria-label^="第 1 题"]')
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  if (goodBg !== "rgb(230, 246, 239)") {
+    throw new Error(`上次答对格应为浅绿底，实际 ${goodBg}`);
+  }
   const optDisabled = await page.evaluate(
     () => document.querySelector('[aria-label^="选项 "]')?.disabled ?? true,
   );

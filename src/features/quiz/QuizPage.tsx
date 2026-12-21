@@ -268,12 +268,12 @@ export default function QuizPage() {
       title: session.title,
       items: questions.map((q, i) => ({
         no: i + 1,
-        practiced: Boolean(answerLog[q.id]?.length),
+        lastResult: answerLog[q.id]?.[0]?.correct,
         state:
           i === index
             ? ("current" as const)
             : session.revealed[q.id] === undefined
-              ? (answerLog[q.id]?.length ? ("practiced" as const) : ("unanswered" as const))
+              ? ("unanswered" as const)
               : session.results[q.id]
                 ? ("correct" as const)
                 : ("wrong" as const),

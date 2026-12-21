@@ -321,6 +321,26 @@
         "npm run check 退出码 0，36 步全 OK（2026-12-21）",
         "build/verify/30-sichuan-progress.png / 30b-sichuan-progress-list.png"
       ]
+    },
+    {
+      "id": "answer-sheet-history-result",
+      "name": "答题卡历史标记区分上次答对/答错",
+      "description": "答题卡上本次未作答但历史做过的题，用浅绿/浅红底标出上次答对还是答错，并提供对应图例。",
+      "status": "done",
+      "dependencies": [
+        "answer-history-persistence"
+      ],
+      "acceptance": [
+        "重做上次答错的题（800题第3章单选第1题），答题卡该格浅红底 rgb(253,238,235)、aria-label 含「上次答错」，图例有「上次答错」",
+        "重做上次答对的题（计算机基础第1题），答题卡该格浅绿底 rgb(230,246,239)、aria-label 含「上次答对」",
+        "本次已判定的格子仍按本次结果显示绿底/红底，不被历史颜色覆盖",
+        "390px 答题卡弹层图例换行不溢出"
+      ],
+      "evidence": [
+        "先红：旧实现 aria-label 为「第 1 题，当前，上次已答」，两条新断言 FAIL",
+        "npm run check 退出码 0，36 步全 OK，无控制台错误（2026-12-21）",
+        "build/verify/30c-answer-sheet-history.png（图例+浅红格）/ 30-sichuan-progress.png"
+      ]
     }
   ]
 }
