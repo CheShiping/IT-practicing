@@ -442,15 +442,23 @@
 - 截图：`build/verify/28-answer-history.png`（题面留痕条 + 选项可重新点选）、`29-clear-records.png`（清除后重开同组题无留痕，收藏/笔记图标仍在）、`07-profile.png`（新按钮与「清空全部」并列）。
 - 新用例覆盖：留痕出现、答题卡历史标记、可重做、定向清除后 localStorage 各字段归零、笔记收藏数量不变、清除后重开不再显示留痕。
 
+### 提交、推送与线上校验（2026-12-21）
+
+- 提交 `74fe59b`（8 个文件，310 insertions / 26 deletions），只暂存本次功能相关文件，未带上更早会话留下的 `AGENTS.md`、`eslint.config.js`、`init.ps1`、`init.sh`。
+- 本地与远端此前存在「同树不同哈希」的各 4 个提交：先留备份分支 `backup/api-align-20261221`，再把本地 ref 对齐到远端头 `5234d1e`（树哈希一致），不覆盖任何内容。
+- `git -c http.sslBackend=openssl push` 被代理拦断（CONNECT tunnel 502），绕过代理直连 443 超时；改用 `build/api_push.py` 走 GitHub Git Data API，远端 commit 与本机同哈希 `74fe59b`，ref 更新完成。
+- CI：run `50796637291`，headSha `74fe59b59c2a6e6c8cfe3172f8076271f20c2382`，conclusion **success**（`gh run watch --exit-status` 退出码 0，仅既有 fast-refresh warning）。
+- 线上内容校验（Node fetch 绕开 curl 的 schannel 问题）：`index.html` 引用 `assets/index-CyjLmffM.js` 返回 200，bundle 含「清除答题记录」「上次作答」与 `answerLog`。
+
 ---
 
 ## 当前状态
 
 最后更新：2026-12-21
 
-当前目标：答题记录已持久化并支持重做留痕，「我的」页可自主清除答题记录；本地门禁全绿，等待提交与上线。四川 800 题大专题（1062 题 / 14 章 / 161 张插图）此前已上线。
+当前目标：答题记录已持久化并支持重做留痕，「我的」页可自主清除答题记录；本地门禁全绿（35 步），已推送上线且 CI success、线上 bundle 校验通过。
 
-下一步建议：提交本次改动并推送上线，取回 CI run 回执；用户若反馈留痕条的文案或位置不合适，按 `data-last-answer` 定位调整。
+下一步建议：用户若反馈留痕条的文案、位置或清除范围不合适，按 `data-last-answer` 与 `clearAnswerRecords` 定位调整；如需新增题源，先敲定分类口径再动生产代码。
 
 ## 复现命令
 

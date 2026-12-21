@@ -4,13 +4,13 @@
 
 ## 当前目标
 
-答题记录留痕与自主清除已完成：重做同组题会显示上次作答且仍可重做，「我的」页新增「清除答题记录」按钮，只清作答明细/正确率/错题本，保留笔记、收藏、背诵自评。本地门禁全绿（35 步），等待提交与上线。
+答题记录留痕与自主清除已完成并上线：重做同组题显示上次作答且仍可重做，「我的」页新增「清除答题记录」按钮，只清作答明细/正确率/错题本，保留笔记、收藏、背诵自评。本地门禁全绿（35 步），CI success，线上 bundle 已校验。
 
 ## 阻塞点
 
 无。注意工作区里 `AGENTS.md`、`eslint.config.js`、`init.ps1`、`init.sh` 是更早会话留下的未提交改动，本会话未动，提交时不要带上。
 
-远端与本地存在历史遗留的「同内容不同哈希」：之前用 GitHub Git Data API 推过，本机 HEAD 与远端 ref 可能分叉。推送前先 `git fetch origin`，若 fast-forward 失败，按 `progress.md` 里 2026-12-11 / 12-12 的做法用 API 推，不要强行覆盖远端。
+本机与远端已通过「留备份分支 + 对齐 ref」消掉历史遗留的「同树不同哈希」，当前 HEAD 与远端同为 `74fe59b`。本机 git 协议仍推不动（代理 502 / 直连 443 超时），后续推送继续用 `python build/api_push.py`。
 
 ## 改动文件
 
@@ -19,9 +19,9 @@
 
 ## 下一步
 
-1. 门禁绿后提交本次改动（只暂存上面列出的文件），推送并取 CI 回执：`gh run list --limit 1 --json headSha,conclusion`。
-2. 线上校验：打开 https://cheshiping.github.io/IT-practicing/ 390px，重做同组题应出现留痕条；「我的」页应能看到「清除答题记录」。
-3. 用户若反馈留痕条文案/位置不合适，按 `data-last-answer` 定位调整；若反馈清除范围不对，改 `clearAnswerRecords`。
+1. 本次已全部完成：提交 `74fe59b`、CI run `50796637291` success、线上 bundle 含新文案。文档回执已补齐，待提交后工作区干净。
+2. 用户若反馈留痕条文案/位置不合适，按 `data-last-answer` 定位调整；若反馈清除范围不对，改 `clearAnswerRecords`。
+3. 下一次推送若 git 协议仍失败，直接 `python build/api_push.py`，推完取 `gh run list --limit 1 --json headSha,conclusion` 回执。
 
 ## 复现命令
 

@@ -298,7 +298,8 @@
         "先红：旧构建两条新用例 FAIL（找不到 [data-last-answer]；笔记/收藏未就绪）",
         "根因修复：verify.mjs 配图用例原先覆盖整个 localStorage，抹掉此前进度，改为只替换会话",
         "npm run check 退出码 0，35 步全 OK，无控制台错误（2026-12-21）",
-        "build/verify/28-answer-history.png（留痕条）/ 29-clear-records.png（清除后无留痕）/ 07-profile.png（新按钮）"
+        "build/verify/28-answer-history.png（留痕条）/ 29-clear-records.png（清除后无留痕）/ 07-profile.png（新按钮）",
+        "commit 74fe59b；CI run 50796637291 conclusion success；线上 assets/index-CyjLmffM.js 含「清除答题记录」「上次作答」"
       ]
     }
   ]
