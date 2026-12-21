@@ -4,7 +4,7 @@
 
 ## 当前目标
 
-答题记录留痕与自主清除已上线（commit `74fe59b`）；随后修复 800 题「已练」始终为 0 的问题（unit id 与题 id 前缀不一致，改按 `sectionId` 映射统计），本地门禁全绿（36 步），等待提交上线。
+答题记录留痕与自主清除已上线（commit `74fe59b`）；800 题「已练」始终为 0 的问题也已修复并上线（commit `e663f22`，CI run `50799116634` success，线上真机验证「已练 1」）。当前无待推内容。
 
 ## 阻塞点
 
@@ -19,8 +19,8 @@
 
 ## 下一步
 
-1. 提交 800 题进度修复（只暂存 `src/features/sichuan/SichuanPage.tsx`、`scripts/verify.mjs`、`feature_list.json`、`progress.md`、`session-handoff.md`），再 `python build/api_push.py` 推送，取 CI 回执并补进 `progress.md`。
-2. 用户若反馈留痕条文案/位置不合适，按 `data-last-answer` 定位调整；若反馈清除范围不对，改 `clearAnswerRecords`。
+1. 用户若反馈留痕条文案/位置不合适，按 `data-last-answer` 定位调整；若反馈清除范围不对，改 `clearAnswerRecords`。
+2. 用户若反馈「已练」口径不对（现按题数，不按作答次数），改 `SichuanPage` 的 `doneOf` 统计。
 3. 下一次推送若 git 协议仍失败，直接 `python build/api_push.py`，推完取 `gh run list --limit 1 --json headSha,conclusion` 回执。
 
 ## 复现命令
