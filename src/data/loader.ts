@@ -19,7 +19,33 @@ export const loadUnits = () => getJSON<{ units: Unit[] }>("units.json").then((d)
 /** 四川 800 题：14 章的题型小节，chapterId 为 sc1..sc14 */
 export const loadSichuanUnits = () =>
   getJSON<{ units: Unit[] }>("sichuan/units.json").then((d) => d.units);
-export const loadChapter = (id: string) => getJSON<Chapter>(`chapters/${id}.json`);
+export const loadChapter = (id: string) =>
+  getJSON<Chapter>(`chapters/${id}.json`).then((chapter) => ({
+    ...chapter,
+    questions: chapter.questions.map(normalizeQuestion),
+  }));
+
+/**
+ * 800 题里的判断题没有带 options，答案是「对/错」文本；不补选项会掉进主观自评。
+ * 加载时统一补成 A 正确 / B 错误 两项并把答案归一成 A/B，让它走选择自动判分。
+ * 已有两个选项的判断题（常规章节）原样返回。
+ */
+function normalizeQuestion(q: Question): Question {
+  if (q.kind !== "judge" || q.options.length >= 2) return q;
+  const raw = (q.answer[0] ?? q.answerText ?? "").trim();
+  let key: "A" | "B" | null = null;
+  if (/^(对|正确|是|√|T|true)$/i.test(raw)) key = "A";
+  else if (/^(错|错误|否|×|X|F|false)$/i.test(raw)) key = "B";
+  if (!key) return q;
+  return {
+    ...q,
+    options: [
+      { key: "A", text: "正确" },
+      { key: "B", text: "错误" },
+    ],
+    answer: [key],
+  };
+}
 /** 专题册目录（已上线的 + 尚未上线的，后者 status=planned） */
 export const loadTopicIndex = () => getJSON<TopicIndex>("topics/index.json");
 export const loadTopic = (id: string) => getJSON<Topic>(`topics/${id}.json`);

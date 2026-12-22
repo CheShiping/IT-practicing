@@ -863,6 +863,30 @@ await step("800题作答后章节已练数增加且重做有留痕", async () =>
   await page.waitForTimeout(250);
 });
 
+await step("800题判断题按对错选择自动判分", async () => {
+  await page.goto(`${BASE}/sichuan`, { waitUntil: "networkidle" });
+  await page.waitForSelector("[data-sc-chapter='sc1']", { timeout: 10000 });
+  await page
+    .locator("[data-sc-chapter='sc1'] li", { hasText: "判断题" })
+    .getByRole("button", { name: "开始" })
+    .click();
+  await page.waitForSelector("article.card", { timeout: 15000 });
+  const body = await page.textContent("body");
+  if (/先在纸上作答|看参考答案/.test(body)) throw new Error("判断题仍走主观自评");
+  const opts = page.getByRole("button", { name: /^选项 / });
+  if ((await opts.count()) !== 2) throw new Error(`判断题应有 2 个选项，实际 ${await opts.count()}`);
+  const optionText = (await opts.allInnerTexts()).join(" | ");
+  if (!optionText.includes("正确") || !optionText.includes("错误")) {
+    throw new Error(`判断题选项应为正确/错误：${optionText}`);
+  }
+  await opts.first().click();
+  await page.getByRole("button", { name: "提交答案" }).click();
+  await page.waitForSelector('[role="status"]', { timeout: 10000 });
+  const verdict = await page.locator('[role="status"]').innerText();
+  if (!/答对了|答错了/.test(verdict)) throw new Error(`判断题未自动判定：${verdict}`);
+  await page.screenshot({ path: `${OUT}/31-judge-tf.png`, fullPage: true });
+});
+
 await step("重做同组题保留上次作答留痕且仍可重做", async () => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE, { waitUntil: "networkidle" });
