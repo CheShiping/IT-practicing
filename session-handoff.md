@@ -4,7 +4,7 @@
 
 ## 当前目标
 
-答题记录留痕与自主清除、800 题已练数修复、答题卡历史对错标记均已上线；随后按用户反馈把 800 题判断题改为对错选择自动判分（`loadChapter` 加载时补 A 正确 / B 错误 选项并归一答案），本地门禁全绿（37 步），待提交上线。
+答题记录留痕与自主清除、800 题已练数修复、答题卡历史对错标记均已上线；800 题判断题改为对错选择自动判分也已上线（commit `3ba0ff1`，CI run `51058149369` success，线上真机验证「A 正确 / B 错误」自动判分）。当前无待推内容。
 
 ## 阻塞点
 
@@ -19,8 +19,8 @@
 
 ## 下一步
 
-1. 提交 800 题判断题改动（`src/data/loader.ts`、`scripts/verify.mjs`、`feature_list.json`、`progress.md`、`session-handoff.md`），`python build/api_push.py` 推送，取 CI 回执补进 `progress.md`。
-2. 用户若反馈其他题型（如 800 题填空）仍走自评，先看数据里 `options/answer/answerText` 形态，再决定是否在 `loader.ts` 归一。
+1. 用户若反馈其他题型（如 800 题填空）仍走自评，先看数据里 `options/answer/answerText` 形态，再决定是否在 `loader.ts` 归一。
+2. 用户若反馈「已练」口径不对（现按题数，不按作答次数），改 `SichuanPage` 的 `doneOf` 统计。
 3. 下一次推送若 git 协议仍失败，直接 `python build/api_push.py`，推完取 `gh run list --limit 1 --json headSha,conclusion` 回执。
 
 ## 复现命令
